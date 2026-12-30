@@ -1,0 +1,3302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#e11d48" />
+  <title>Cobra Justo — Calculadora de Costos y Cotización Pastelera</title>
+
+  <!-- Tipografía Inter para máxima legibilidad en móviles y escritorio -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"Segoe UI"', 'Inter', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Babel Standalone para compilación segura en cliente sin dependencias externas pesadas -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Importmap estricto de máxima estabilidad para iframes y áreas de miembros -->
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@18.2.0",
+      "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+      "lucide-react": "https://esm.sh/lucide-react@0.344.0"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    html.dark {
+      color-scheme: dark;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Soporte de área segura inferior para teléfonos modernos (iOS / Android) */
+    .pb-safe-dock {
+      padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+    }
+    .dock-safe-bottom {
+      padding-bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));
+    }
+    /* Estilizado premium para sliders interactivos */
+    input[type="range"] {
+      accent-color: #e11d48;
+    }
+    /* Ocultar barra de scroll en submenús horizontales táctiles */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Sistema de diseño adaptativo Premium para Modo Oscuro del Sistema Operativo */
+    html.dark body {
+      background-color: #090d16;
+      color: #f1f5f9;
+    }
+    html.dark .bg-white {
+      background-color: #121826 !important;
+    }
+    html.dark .bg-white\/70,
+    html.dark .bg-white\/80,
+    html.dark .bg-white\/90 {
+      background-color: rgba(18, 24, 38, 0.86) !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-slate-50\/50,
+    html.dark .bg-slate-50\/60,
+    html.dark .bg-slate-50\/70 {
+      background-color: #182032 !important;
+    }
+    html.dark .bg-slate-100 {
+      background-color: #1f293d !important;
+    }
+    html.dark .bg-rose-50,
+    html.dark .bg-rose-50\/40,
+    html.dark .bg-rose-50\/50,
+    html.dark .bg-rose-50\/70 {
+      background-color: rgba(225, 29, 72, 0.12) !important;
+    }
+    html.dark .bg-emerald-50,
+    html.dark .bg-emerald-50\/50,
+    html.dark .bg-emerald-50\/60,
+    html.dark .bg-emerald-50\/70 {
+      background-color: rgba(16, 185, 129, 0.12) !important;
+    }
+    html.dark .bg-amber-50 {
+      background-color: rgba(245, 158, 11, 0.13) !important;
+    }
+    html.dark .bg-purple-50 {
+      background-color: rgba(168, 85, 247, 0.14) !important;
+    }
+    html.dark .bg-blue-50 {
+      background-color: rgba(59, 130, 246, 0.14) !important;
+    }
+    html.dark .bg-red-50 {
+      background-color: rgba(239, 68, 68, 0.14) !important;
+    }
+    html.dark .bg-\[\#efeae2\] {
+      background-color: #0e1522 !important;
+    }
+    html.dark .bg-\[\#d9fdd3\] {
+      background-color: rgba(6, 95, 70, 0.55) !important;
+    }
+    html.dark .text-slate-900,
+    html.dark .text-slate-800 {
+      color: #f8fafc !important;
+    }
+    html.dark .text-slate-700,
+    html.dark .text-slate-600 {
+      color: #cbd5e1 !important;
+    }
+    html.dark .text-slate-500,
+    html.dark .text-slate-400 {
+      color: #94a3b8 !important;
+    }
+    html.dark .text-rose-900,
+    html.dark .text-rose-700 {
+      color: #fda4af !important;
+    }
+    html.dark .text-emerald-950,
+    html.dark .text-emerald-900,
+    html.dark .text-emerald-800,
+    html.dark .text-emerald-700 {
+      color: #6ee7b7 !important;
+    }
+    html.dark .text-amber-950,
+    html.dark .text-amber-900,
+    html.dark .text-amber-800 {
+      color: #fde68a !important;
+    }
+    html.dark .text-purple-900,
+    html.dark .text-purple-700 {
+      color: #d8b4fe !important;
+    }
+    html.dark .text-blue-900 {
+      color: #bfdbfe !important;
+    }
+    html.dark .text-red-900,
+    html.dark .text-red-800 {
+      color: #fecaca !important;
+    }
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-slate-200\/70,
+    html.dark .border-slate-300 {
+      border-color: rgba(148, 163, 184, 0.18) !important;
+    }
+    html.dark .border-rose-100,
+    html.dark .border-rose-200,
+    html.dark .border-rose-300 {
+      border-color: rgba(244, 63, 94, 0.28) !important;
+    }
+    html.dark .border-emerald-200,
+    html.dark .border-emerald-300 {
+      border-color: rgba(16, 185, 129, 0.3) !important;
+    }
+    html.dark .border-amber-200,
+    html.dark .border-amber-300 {
+      border-color: rgba(245, 158, 11, 0.32) !important;
+    }
+    html.dark input:not([type="range"]),
+    html.dark select,
+    html.dark textarea {
+      background-color: #0d1320 !important;
+      color: #f8fafc !important;
+      border-color: rgba(148, 163, 184, 0.24) !important;
+    }
+  </style>
+</head>
+<body class="bg-[#f6f6f9] text-slate-900 antialiased selection:bg-rose-600 selection:text-white transition-colors duration-300">
+  <div id="root"></div>
+
+  <script type="text/babel" data-type="module">
+    import React, { useState, useEffect, useMemo, useRef } from 'react';
+    import { createRoot } from 'react-dom/client';
+    // Importación nominal exclusiva de iconos necesarios para máxima estabilidad
+    import {
+      ChefHat,
+      Calculator,
+      Sparkles,
+      Check,
+      Copy,
+      Plus,
+      Trash2,
+      AlertTriangle,
+      CheckCircle2,
+      TrendingUp,
+      MessageCircle,
+      ClipboardCheck,
+      Clock,
+      Package,
+      Flame,
+      DollarSign,
+      ArrowRight,
+      ArrowLeft,
+      Layers,
+      Info,
+      Sun,
+      Moon,
+      Monitor,
+      Receipt,
+      Wallet,
+      Globe,
+      ChevronDown,
+      ChevronUp,
+      Home,
+      Zap,
+      FileText,
+      User,
+      Calendar
+    } from 'lucide-react';
+
+    /* ============================================================================
+       CAPA DE SEGURIDAD, SANITIZACIÓN Y PERSISTENCIA ANTI-FALLOS
+       Previene XSS, inyección de caracteres, NaN, Infinity, negativos y desbordes.
+    ============================================================================ */
+    const LIMITS = {
+      MAX_TEXT_SHORT: 70,
+      MAX_TEXT_LONG: 280,
+      MAX_INGREDIENTS: 35,
+      MAX_MONEY: 999999999,
+      MAX_PORTIONS: 1000,
+      MAX_HOURS: 240,
+      MAX_PERCENT: 100
+    };
+
+    const sanitizeText = (value, maxLength = LIMITS.MAX_TEXT_SHORT) => {
+      if (typeof value !== 'string') return '';
+      return value
+        .replace(/[\u0000-\u001F\u007F]/g, '')
+        .replace(/[<>]/g, '')
+        .slice(0, maxLength);
+    };
+
+    const clampNum = (value, min = 0, max = LIMITS.MAX_MONEY, fallback = 0) => {
+      if (value === '' || value === null || value === undefined) return fallback;
+      const normalized = typeof value === 'string' ? value.replace(',', '.') : value;
+      const parsed = Number(normalized);
+      if (!Number.isFinite(parsed)) return fallback;
+      return Math.min(max, Math.max(min, parsed));
+    };
+
+    // Valida formato ISO local YYYY-MM-DDTHH:mm para el selector de calendario y hora
+    const sanitizeDateTimeLocal = (value) => {
+      if (typeof value !== 'string') return '';
+      const trimmed = value.trim();
+      return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(trimmed) ? trimmed : '';
+    };
+
+    // Transforma la fecha del calendario en texto legible en español para WhatsApp
+    const formatDateTimeForWhatsApp = (isoStr) => {
+      const clean = sanitizeDateTimeLocal(isoStr);
+      if (!clean) return '';
+      const [datePart, timePart] = clean.split('T');
+      const [y, m, d] = datePart.split('-').map(Number);
+      const [hh, mm] = timePart.split(':').map(Number);
+      const dateObj = new Date(y, m - 1, d, hh, mm);
+      if (Number.isNaN(dateObj.getTime())) return '';
+
+      const dateFormatted = dateObj.toLocaleDateString('es-419', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      const timeFormatted = dateObj.toLocaleTimeString('es-419', {
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true
+      });
+      const capitalizedDate = dateFormatted.charAt(0).toUpperCase() + dateFormatted.slice(1);
+      return `${capitalizedDate} a las ${timeFormatted}`;
+    };
+
+    const storage = {
+      get: (key, fallback) => {
+        try {
+          const item = localStorage.getItem(key);
+          if (!item) return fallback;
+          const parsed = JSON.parse(item);
+          return parsed && typeof parsed === 'object' ? parsed : fallback;
+        } catch {
+          return fallback;
+        }
+      },
+      set: (key, value) => {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {}
+      }
+    };
+
+    const copyToClipboard = async (text) => {
+      const safeString = String(text || '');
+      try {
+        await navigator.clipboard.writeText(safeString);
+        return true;
+      } catch {
+        try {
+          const textArea = document.createElement('textarea');
+          textArea.value = safeString;
+          textArea.setAttribute('readonly', '');
+          textArea.style.position = 'fixed';
+          textArea.style.opacity = '0';
+          document.body.appendChild(textArea);
+          textArea.select();
+          const success = document.execCommand('copy');
+          document.body.removeChild(textArea);
+          return success;
+        } catch {
+          return false;
+        }
+      }
+    };
+
+    /* ============================================================================
+       CATÁLOGO DE MONEDAS LATAM, PLANTILLAS Y CHECKLIST DEL SIMULADOR
+    ============================================================================ */
+    const CURRENCIES = [
+      { code: 'USD', symbol: '$', name: 'Dólar (USD - EC / SV / PA / Latam)', decimals: 2, factor: 1 },
+      { code: 'MXN', symbol: '$', name: 'Peso Mexicano (MXN)', decimals: 2, factor: 18 },
+      { code: 'COP', symbol: '$', name: 'Peso Colombiano (COP)', decimals: 0, factor: 4000 },
+      { code: 'PEN', symbol: 'S/', name: 'Sol Peruano (PEN)', decimals: 2, factor: 3.7 },
+      { code: 'CLP', symbol: '$', name: 'Peso Chileno (CLP)', decimals: 0, factor: 950 },
+      { code: 'ARS', symbol: '$', name: 'Peso Argentino (ARS)', decimals: 0, factor: 1050 },
+      { code: 'CRC', symbol: '₡', name: 'Colón Costarricense (CRC)', decimals: 0, factor: 515 },
+      { code: 'GTQ', symbol: 'Q', name: 'Quetzal Guatemalteco (GTQ)', decimals: 2, factor: 7.8 },
+      { code: 'DOP', symbol: 'RD$', name: 'Peso Dominicano (DOP)', decimals: 2, factor: 59 },
+      { code: 'BOB', symbol: 'Bs', name: 'Boliviano (BOB)', decimals: 2, factor: 7 },
+      { code: 'UYU', symbol: '$U', name: 'Peso Uruguayo (UYU)', decimals: 0, factor: 41 },
+      { code: 'PYG', symbol: '₲', name: 'Guaraní Paraguayo (PYG)', decimals: 0, factor: 7600 },
+      { code: 'VES', symbol: 'Bs.', name: 'Bolívar (VES)', decimals: 2, factor: 45 }
+    ];
+
+    const RECIPE_TEMPLATES = {
+      torta: {
+        label: 'Torta Clásica Rellena',
+        badge: '12 porciones',
+        name: 'Torta Clásica de Vainilla y Dulce de Leche',
+        portions: 12,
+        hours: 3,
+        packagingBase: 2.2,
+        hourlyRateBase: 3.5,
+        energyPct: 10,
+        wastePct: 5,
+        fixedPct: 10,
+        ingredients: [
+          { id: 'i1', name: 'Harina pastelera', mode: 'rule3', pkgQty: 1000, pkgPriceBase: 1.6, usedQty: 400, unit: 'g', directCostBase: 0.64 },
+          { id: 'i2', name: 'Huevos frescos', mode: 'rule3', pkgQty: 12, pkgPriceBase: 2.6, usedQty: 5, unit: 'unid', directCostBase: 1.08 },
+          { id: 'i3', name: 'Mantequilla sin sal', mode: 'rule3', pkgQty: 250, pkgPriceBase: 2.5, usedQty: 200, unit: 'g', directCostBase: 2.0 },
+          { id: 'i4', name: 'Azúcar blanca', mode: 'rule3', pkgQty: 1000, pkgPriceBase: 1.3, usedQty: 300, unit: 'g', directCostBase: 0.39 },
+          { id: 'i5', name: 'Dulce de leche / Relleno', mode: 'rule3', pkgQty: 500, pkgPriceBase: 3.2, usedQty: 400, unit: 'g', directCostBase: 2.56 },
+          { id: 'i6', name: 'Crema / Cobertura y Vainilla', mode: 'direct', pkgQty: 1, pkgPriceBase: 2.8, usedQty: 1, unit: 'lote', directCostBase: 2.8 }
+        ]
+      },
+      cupcakes: {
+        label: 'Caja de 12 Cupcakes',
+        badge: '12 unidades',
+        name: 'Caja de 12 Cupcakes Decorados con Buttercream',
+        portions: 12,
+        hours: 2.25,
+        packagingBase: 1.9,
+        hourlyRateBase: 3.5,
+        energyPct: 10,
+        wastePct: 5,
+        fixedPct: 10,
+        ingredients: [
+          { id: 'c1', name: 'Harina, azúcar y polvo hornear', mode: 'direct', pkgQty: 1, pkgPriceBase: 1.1, usedQty: 1, unit: 'lote', directCostBase: 1.1 },
+          { id: 'c2', name: 'Mantequilla (masa + crema)', mode: 'rule3', pkgQty: 500, pkgPriceBase: 4.8, usedQty: 320, unit: 'g', directCostBase: 3.07 },
+          { id: 'c3', name: 'Huevos y leche', mode: 'direct', pkgQty: 1, pkgPriceBase: 1.0, usedQty: 1, unit: 'lote', directCostBase: 1.0 },
+          { id: 'c4', name: 'Azúcar impalpable / Glas', mode: 'rule3', pkgQty: 500, pkgPriceBase: 1.8, usedQty: 350, unit: 'g', directCostBase: 1.26 },
+          { id: 'c5', name: 'Capacillos / Pirotines y Sprinkles', mode: 'direct', pkgQty: 12, pkgPriceBase: 0.9, usedQty: 12, unit: 'unid', directCostBase: 0.9 }
+        ]
+      },
+      cheesecake: {
+        label: 'Cheesecake Frutos Rojos',
+        badge: '10 porciones',
+        name: 'Cheesecake Frío de Frutos Rojos',
+        portions: 10,
+        hours: 2,
+        packagingBase: 2.0,
+        hourlyRateBase: 3.5,
+        energyPct: 6,
+        wastePct: 5,
+        fixedPct: 10,
+        ingredients: [
+          { id: 'k1', name: 'Queso crema', mode: 'rule3', pkgQty: 500, pkgPriceBase: 4.5, usedQty: 400, unit: 'g', directCostBase: 3.6 },
+          { id: 'k2', name: 'Crema de leche para batir', mode: 'rule3', pkgQty: 500, pkgPriceBase: 3.2, usedQty: 300, unit: 'ml', directCostBase: 1.92 },
+          { id: 'k3', name: 'Galletas de vainilla y mantequilla', mode: 'direct', pkgQty: 1, pkgPriceBase: 2.1, usedQty: 1, unit: 'lote', directCostBase: 2.1 },
+          { id: 'k4', name: 'Frutos rojos, azúcar y gelatina', mode: 'direct', pkgQty: 1, pkgPriceBase: 2.9, usedQty: 1, unit: 'lote', directCostBase: 2.9 }
+        ]
+      },
+      vacio: {
+        label: 'Receta desde Cero',
+        badge: 'Personalizada',
+        name: 'Mi Postre Especial',
+        portions: 8,
+        hours: 2,
+        packagingBase: 1.5,
+        hourlyRateBase: 3.0,
+        energyPct: 10,
+        wastePct: 5,
+        fixedPct: 10,
+        ingredients: [
+          { id: 'v1', name: 'Ingrediente principal', mode: 'rule3', pkgQty: 1000, pkgPriceBase: 2.5, usedQty: 250, unit: 'g', directCostBase: 0.63 }
+        ]
+      }
+    };
+
+    // Checklist preventivo exclusivo para la pantalla Simulador Rápido
+    const SIMULATOR_CHECKLIST = [
+      {
+        id: 'sim_chk1',
+        category: 'Empaque',
+        title: '¿Incluiste caja, base rígida/blonda, cinta y etiqueta en tu valor estimado?'
+      },
+      {
+        id: 'sim_chk2',
+        category: 'Tu Tiempo',
+        title: '¿Contemplaste tus horas de horneado, decoración personalizada y lavado?'
+      },
+      {
+        id: 'sim_chk3',
+        category: 'Energía y Frío',
+        title: '¿Sumaste el precalentado del horno, gas/luz y tiempo de refrigeración?'
+      },
+      {
+        id: 'sim_chk4',
+        category: 'Extras y Merma',
+        title: '¿Consideraste toppers, frutas, colorantes, rellenos extra y merma?'
+      },
+      {
+        id: 'sim_chk5',
+        category: 'Ganancia Real',
+        title: '¿Tu valor deja ganancia libre para el negocio además de reponer materiales?'
+      },
+      {
+        id: 'sim_chk6',
+        category: 'Entrega',
+        title: '¿Aclaraste si el envío a domicilio se cobra por separado o es retiro?'
+      }
+    ];
+
+    const buildTemplateState = (templateKey, currencyCode) => {
+      const tpl = RECIPE_TEMPLATES[templateKey] || RECIPE_TEMPLATES.torta;
+      const cur = CURRENCIES.find((c) => c.code === currencyCode) || CURRENCIES[0];
+      const roundByCur = (val) =>
+        cur.decimals === 0 ? Math.round(val / 10) * 10 || Math.round(val) : Number(val.toFixed(2));
+
+      return {
+        currency: cur.code,
+        recipeName: tpl.name,
+        portions: tpl.portions,
+        hours: tpl.hours,
+        ingredients: tpl.ingredients.map((ing, idx) => ({
+          id: `${ing.id}_${Date.now()}_${idx}`,
+          name: ing.name,
+          mode: ing.mode,
+          pkgQty: ing.pkgQty,
+          pkgPrice: roundByCur(ing.pkgPriceBase * cur.factor),
+          usedQty: ing.usedQty,
+          unit: ing.unit,
+          directCost: roundByCur(ing.directCostBase * cur.factor)
+        })),
+        packagingCost: roundByCur(tpl.packagingBase * cur.factor),
+        wastePct: tpl.wastePct,
+        energyMode: 'percent',
+        energyPct: tpl.energyPct,
+        energyFixed: roundByCur(1.0 * cur.factor),
+        fixedMode: 'percent',
+        fixedPct: tpl.fixedPct,
+        monthlyFixedTotal: roundByCur(60 * cur.factor),
+        monthlyOrders: 25,
+        hourlyRate: roundByCur(tpl.hourlyRateBase * cur.factor),
+        currentEyePrice: roundByCur(17.5 * cur.factor),
+        quoteTier: 'fair',
+        clientName: '',
+        deliveryDate: '',
+        depositPct: 50,
+        deliveryType: 'pickup',
+        deliveryFee: 0,
+        quoteNotes: 'Pedido confirmado únicamente con anticipo. Conservar refrigerado.'
+      };
+    };
+
+    const sanitizeSavedState = (raw) => {
+      const base = buildTemplateState('torta', 'USD');
+      if (!raw || typeof raw !== 'object') return base;
+
+      const validCurrency = CURRENCIES.some((c) => c.code === raw.currency) ? raw.currency : 'USD';
+      const safeIngredients = Array.isArray(raw.ingredients)
+        ? raw.ingredients.slice(0, LIMITS.MAX_INGREDIENTS).map((item, index) => ({
+            id: sanitizeText(String(item?.id || `ing_${index}`), 40),
+            name: sanitizeText(String(item?.name || 'Ingrediente'), LIMITS.MAX_TEXT_SHORT),
+            mode: item?.mode === 'direct' ? 'direct' : 'rule3',
+            pkgQty: clampNum(item?.pkgQty, 0.01, LIMITS.MAX_MONEY, 1000),
+            pkgPrice: clampNum(item?.pkgPrice, 0, LIMITS.MAX_MONEY, 0),
+            usedQty: clampNum(item?.usedQty, 0, LIMITS.MAX_MONEY, 0),
+            unit: ['g', 'ml', 'unid', 'lote'].includes(item?.unit) ? item.unit : 'g',
+            directCost: clampNum(item?.directCost, 0, LIMITS.MAX_MONEY, 0)
+          }))
+        : base.ingredients;
+
+      return {
+        currency: validCurrency,
+        recipeName: sanitizeText(raw.recipeName ?? base.recipeName, LIMITS.MAX_TEXT_SHORT),
+        portions: clampNum(raw.portions, 1, LIMITS.MAX_PORTIONS, base.portions),
+        hours: clampNum(raw.hours, 0, LIMITS.MAX_HOURS, base.hours),
+        ingredients: safeIngredients.length > 0 ? safeIngredients : base.ingredients,
+        packagingCost: clampNum(raw.packagingCost, 0, LIMITS.MAX_MONEY, base.packagingCost),
+        wastePct: clampNum(raw.wastePct, 0, 50, base.wastePct),
+        energyMode: raw.energyMode === 'fixed' ? 'fixed' : 'percent',
+        energyPct: clampNum(raw.energyPct, 0, 60, base.energyPct),
+        energyFixed: clampNum(raw.energyFixed, 0, LIMITS.MAX_MONEY, base.energyFixed),
+        fixedMode: raw.fixedMode === 'monthly' ? 'monthly' : 'percent',
+        fixedPct: clampNum(raw.fixedPct, 0, 60, base.fixedPct),
+        monthlyFixedTotal: clampNum(raw.monthlyFixedTotal, 0, LIMITS.MAX_MONEY, base.monthlyFixedTotal),
+        monthlyOrders: clampNum(raw.monthlyOrders, 1, 5000, base.monthlyOrders),
+        hourlyRate: clampNum(raw.hourlyRate, 0, LIMITS.MAX_MONEY, base.hourlyRate),
+        currentEyePrice: clampNum(raw.currentEyePrice, 0, LIMITS.MAX_MONEY, base.currentEyePrice),
+        quoteTier: ['min', 'fair', 'premium'].includes(raw.quoteTier) ? raw.quoteTier : 'fair',
+        clientName: sanitizeText(raw.clientName ?? '', LIMITS.MAX_TEXT_SHORT),
+        deliveryDate: sanitizeDateTimeLocal(raw.deliveryDate ?? ''),
+        depositPct: clampNum(raw.depositPct, 0, 100, 50),
+        deliveryType: raw.deliveryType === 'delivery' ? 'delivery' : 'pickup',
+        deliveryFee: clampNum(raw.deliveryFee, 0, LIMITS.MAX_MONEY, 0),
+        quoteNotes: sanitizeText(raw.quoteNotes ?? base.quoteNotes, LIMITS.MAX_TEXT_LONG)
+      };
+    };
+
+    const buildDefaultSimState = (currencyCode = 'USD') => {
+      const cur = CURRENCIES.find((c) => c.code === currencyCode) || CURRENCIES[0];
+      const roundByCur = (val) =>
+        cur.decimals === 0 ? Math.round(val / 10) * 10 || Math.round(val) : Number(val.toFixed(2));
+
+      return {
+        productName: 'Torta Personalizada 12 Porciones',
+        clientName: '',
+        valueMode: 'reference_price',
+        estimatedCost: roundByCur(22 * cur.factor),
+        marginPct: 0,
+        features: '12 porciones, bizcocho de vainilla con relleno de frutos rojos y cobertura en buttercream.',
+        deliveryDate: '',
+        depositPct: 50,
+        deliveryType: 'pickup',
+        deliveryFee: 0,
+        notes: 'Reserva de fecha con anticipo del 50%. Conservar en refrigeración.',
+        checkedItems: ['sim_chk1', 'sim_chk2']
+      };
+    };
+
+    const sanitizeSimState = (raw, currencyCode = 'USD') => {
+      const base = buildDefaultSimState(currencyCode);
+      if (!raw || typeof raw !== 'object') return base;
+
+      return {
+        productName: sanitizeText(raw.productName ?? base.productName, LIMITS.MAX_TEXT_SHORT),
+        clientName: sanitizeText(raw.clientName ?? '', LIMITS.MAX_TEXT_SHORT),
+        valueMode: raw.valueMode === 'cost_plus_margin' ? 'cost_plus_margin' : 'reference_price',
+        estimatedCost: clampNum(raw.estimatedCost, 0, LIMITS.MAX_MONEY, base.estimatedCost),
+        marginPct: clampNum(raw.marginPct, -30, 100, base.marginPct),
+        features: sanitizeText(raw.features ?? base.features, LIMITS.MAX_TEXT_LONG),
+        deliveryDate: sanitizeDateTimeLocal(raw.deliveryDate ?? ''),
+        depositPct: clampNum(raw.depositPct, 0, 100, 50),
+        deliveryType: raw.deliveryType === 'delivery' ? 'delivery' : 'pickup',
+        deliveryFee: clampNum(raw.deliveryFee, 0, LIMITS.MAX_MONEY, 0),
+        notes: sanitizeText(raw.notes ?? base.notes, LIMITS.MAX_TEXT_LONG),
+        checkedItems: Array.isArray(raw.checkedItems)
+          ? raw.checkedItems.filter((id) => SIMULATOR_CHECKLIST.some((c) => c.id === id))
+          : base.checkedItems
+      };
+    };
+
+    /* ============================================================================
+       INPUT NUMÉRICO SEGURO (ADMITE COMA Y PUNTO DECIMAL EN LATAM)
+    ============================================================================ */
+    function SafeNumberInput({
+      value,
+      onChange,
+      min = 0,
+      max = LIMITS.MAX_MONEY,
+      placeholder = '0',
+      className = '',
+      prefix = '',
+      suffix = '',
+      ariaLabel = 'Valor numérico'
+    }) {
+      const [localStr, setLocalStr] = useState(String(value ?? ''));
+      const [focused, setFocused] = useState(false);
+
+      useEffect(() => {
+        if (!focused) {
+          setLocalStr(value === 0 || value ? String(value) : '0');
+        }
+      }, [value, focused]);
+
+      const handleChange = (e) => {
+        let raw = e.target.value.replace(',', '.').replace(/[^0-9.]/g, '');
+        const parts = raw.split('.');
+        if (parts.length > 2) {
+          raw = parts[0] + '.' + parts.slice(1).join('');
+        }
+        raw = raw.slice(0, 13);
+        setLocalStr(raw);
+
+        if (raw === '' || raw === '.') {
+          onChange(min > 0 ? min : 0);
+          return;
+        }
+        const numeric = clampNum(raw, min, max, 0);
+        onChange(numeric);
+      };
+
+      const handleBlur = () => {
+        setFocused(false);
+        const finalVal = clampNum(localStr, min, max, min);
+        setLocalStr(String(finalVal));
+        onChange(finalVal);
+      };
+
+      return (
+        <div className="relative flex items-center w-full">
+          {prefix && (
+            <span className="absolute left-3 text-xs font-semibold text-slate-400 pointer-events-none select-none">
+              {prefix}
+            </span>
+          )}
+          <input
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            aria-label={ariaLabel}
+            value={localStr}
+            placeholder={placeholder}
+            onFocus={() => setFocused(true)}
+            onChange={handleChange}
+            onBlur={handleBlur}
+            className={`w-full rounded-xl border border-slate-200 bg-white py-2.5 text-sm font-semibold text-slate-800 shadow-sm transition focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200 ${
+              prefix ? 'pl-8' : 'pl-3'
+            } ${suffix ? 'pr-14' : 'pr-3'} ${className}`}
+          />
+          {suffix && (
+            <span className="absolute right-3 text-xs font-medium text-slate-400 pointer-events-none select-none">
+              {suffix}
+            </span>
+          )}
+        </div>
+      );
+    }
+
+    /* ============================================================================
+       APLICACIÓN PRINCIPAL: COBRA JUSTO
+    ============================================================================ */
+    function App() {
+      const containerRef = useRef(null);
+      const auditSectionRef = useRef(null);
+
+      // Estado principal de Cotización completa (3 pasos)
+      const [data, setData] = useState(() =>
+        sanitizeSavedState(storage.get('cobra_justo_v1', null))
+      );
+
+      // Estado del Simulador Rápido
+      const [simData, setSimData] = useState(() =>
+        sanitizeSimState(storage.get('cobra_justo_sim_v1', null), data.currency)
+      );
+
+      // Navegación principal: 'home' (Dashboard Principal) | 'quote' (Cotizar 3 pasos) | 'simulate' (Simulador rápido)
+      const [appView, setAppView] = useState('home');
+      const [activeStep, setActiveStep] = useState(1); // 1: Receta, 2: Costos, 3: Cotización
+      const [showAuditInQuote, setShowAuditInQuote] = useState(false);
+      const [showQuotePersonalizer, setShowQuotePersonalizer] = useState(false);
+
+      // Tema sincronizado con el Sistema Operativo ('system' | 'light' | 'dark')
+      const [themeMode, setThemeMode] = useState(() => {
+        const saved = storage.get('cobra_justo_theme', { mode: 'system' });
+        return ['system', 'light', 'dark'].includes(saved?.mode) ? saved.mode : 'system';
+      });
+
+      const [showFooterSummary, setShowFooterSummary] = useState(false);
+      const [copiedKey, setCopiedKey] = useState('');
+      const [pendingTemplate, setPendingTemplate] = useState(null);
+
+      // Sincronización con el tema del Sistema Operativo
+      useEffect(() => {
+        storage.set('cobra_justo_theme', { mode: themeMode });
+        const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+        const applyTheme = () => {
+          const shouldUseDark =
+            themeMode === 'dark' || (themeMode === 'system' && mediaQuery.matches);
+          document.documentElement.classList.toggle('dark', shouldUseDark);
+        };
+
+        applyTheme();
+        if (mediaQuery.addEventListener) {
+          mediaQuery.addEventListener('change', applyTheme);
+          return () => mediaQuery.removeEventListener('change', applyTheme);
+        }
+      }, [themeMode]);
+
+      const cycleThemeMode = () => {
+        setThemeMode((prev) =>
+          prev === 'system' ? 'light' : prev === 'light' ? 'dark' : 'system'
+        );
+      };
+
+      // Notifica altura dinámica al iframe padre
+      useEffect(() => {
+        if (!containerRef.current) return;
+        const observer = new ResizeObserver(() => {
+          const height = document.documentElement.scrollHeight;
+          window.parent.postMessage({ type: 'resize', height }, '*');
+        });
+        observer.observe(containerRef.current);
+        return () => observer.disconnect();
+      }, []);
+
+      // Guardado automático seguro
+      useEffect(() => {
+        storage.set('cobra_justo_v1', data);
+      }, [data]);
+
+      useEffect(() => {
+        storage.set('cobra_justo_sim_v1', simData);
+      }, [simData]);
+
+      const currencyObj = useMemo(
+        () => CURRENCIES.find((c) => c.code === data.currency) || CURRENCIES[0],
+        [data.currency]
+      );
+
+      const fmt = (amount) => {
+        const safe = Number.isFinite(amount) ? amount : 0;
+        const formatted = safe.toLocaleString('es-419', {
+          minimumFractionDigits: currencyObj.decimals,
+          maximumFractionDigits: currencyObj.decimals
+        });
+        return `${currencyObj.symbol} ${formatted}`;
+      };
+
+      // Formateador para precios redondeados (enteros limpios o hasta .50 en anticipos)
+      const fmtRounded = (amount) => {
+        const safe = Number.isFinite(amount) ? amount : 0;
+        const isWhole = Math.abs(safe - Math.round(safe)) < 0.001;
+        const decimals = currencyObj.decimals === 0 || isWhole ? 0 : 2;
+        const formatted = safe.toLocaleString('es-419', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+        return `${currencyObj.symbol} ${formatted}`;
+      };
+
+      // Define escalas de redondeo comercial aceptadas según país/moneda y magnitud del pedido
+      const getCommercialRoundingSteps = (code, amount) => {
+        const abs = Math.max(0, amount);
+
+        // Monedas en decenas y cientos de miles (Colombia, Paraguay)
+        if (code === 'COP' || code === 'PYG') {
+          if (abs >= 20000) return { totalStep: 1000, depositStep: 500 };
+          if (abs >= 2000) {
+            return code === 'PYG'
+              ? { totalStep: 1000, depositStep: 500 }
+              : { totalStep: 200, depositStep: 100 };
+          }
+          return { totalStep: 100, depositStep: 50 };
+        }
+
+        // Monedas en miles y decenas de miles sin centavos (Argentina, Chile, Costa Rica)
+        if (code === 'ARS' || code === 'CLP' || code === 'CRC') {
+          if (abs >= 100000) return { totalStep: 1000, depositStep: 500 };
+          if (abs >= 1000) return { totalStep: 100, depositStep: 50 };
+          return code === 'CRC'
+            ? { totalStep: 10, depositStep: 5 }
+            : { totalStep: 20, depositStep: 10 };
+        }
+
+        // Monedas intermedias (México, Rep. Dominicana, Uruguay, Venezuela)
+        if (code === 'MXN' || code === 'DOP' || code === 'UYU' || code === 'VES') {
+          if (abs >= 10000) return { totalStep: 100, depositStep: 50 };
+          if (abs >= 100) return { totalStep: 10, depositStep: 5 };
+          return code === 'UYU'
+            ? { totalStep: 2, depositStep: 1 }
+            : { totalStep: 1, depositStep: 0.5 };
+        }
+
+        // Quetzal Guatemalteco (GTQ)
+        if (code === 'GTQ') {
+          if (abs >= 10000) return { totalStep: 100, depositStep: 50 };
+          if (abs >= 1000) return { totalStep: 10, depositStep: 5 };
+          if (abs >= 100) return { totalStep: 5, depositStep: 2.5 };
+          return { totalStep: 1, depositStep: 0.5 };
+        }
+
+        // Monedas decimales bajas (USD, PEN, BOB): enteros (< 1,000) y decenas en miles (>= 1,000)
+        if (abs >= 10000) return { totalStep: 100, depositStep: 50 };
+        if (abs >= 1000) return { totalStep: 10, depositStep: 5 };
+        return { totalStep: 1, depositStep: 0.5 };
+      };
+
+      // Redondeo comercial multimoneda para total, envío, anticipo y saldo
+      const computeCommercialRounding = (productAmount, depositPct, extraDelivery = 0) => {
+        const safeProduct = Math.max(0, productAmount);
+        const safeDelivery = Math.max(0, extraDelivery);
+        const { totalStep, depositStep } = getCommercialRoundingSteps(
+          currencyObj.code,
+          safeProduct + safeDelivery
+        );
+
+        let roundedProduct = Math.round(safeProduct / totalStep) * totalStep;
+        if (safeProduct > 0 && roundedProduct === 0) {
+          roundedProduct =
+            safeProduct < totalStep
+              ? Number(safeProduct.toFixed(currencyObj.decimals))
+              : totalStep;
+        }
+
+        let roundedDelivery = 0;
+        if (safeDelivery > 0) {
+          const delSteps = getCommercialRoundingSteps(currencyObj.code, safeDelivery);
+          roundedDelivery =
+            Math.round(safeDelivery / delSteps.totalStep) * delSteps.totalStep ||
+            Math.round(safeDelivery);
+        }
+
+        const roundedTotal = Number((roundedProduct + roundedDelivery).toFixed(2));
+        const pct = clampNum(depositPct, 0, 100, 50);
+
+        let roundedDeposit = 0;
+        if (pct >= 100) {
+          roundedDeposit = roundedTotal;
+        } else if (pct > 0) {
+          const rawDeposit = roundedTotal * (pct / 100);
+          roundedDeposit = Math.min(
+            roundedTotal,
+            Number((Math.round(rawDeposit / depositStep) * depositStep).toFixed(2))
+          );
+        }
+
+        const roundedPending = Math.max(
+          0,
+          Number((roundedTotal - roundedDeposit).toFixed(2))
+        );
+
+        const stepBadge =
+          totalStep > 1 ? `Redondeo a ${fmtRounded(totalStep)}` : 'Entero comercial';
+
+        return {
+          roundedTotal,
+          roundedDelivery,
+          roundedDeposit,
+          roundedPending,
+          pct,
+          totalStep,
+          stepBadge
+        };
+      };
+
+      const updateField = (field, value) => {
+        setData((prev) => ({ ...prev, [field]: value }));
+      };
+
+      const updateSimField = (field, value) => {
+        setSimData((prev) => ({ ...prev, [field]: value }));
+      };
+
+      // Cambio de moneda convirtiendo proporcionalmente los montos activos
+      const handleCurrencyChange = (nextCode) => {
+        const nextCur = CURRENCIES.find((c) => c.code === nextCode);
+        if (!nextCur || nextCur.code === data.currency) return;
+
+        const prevCur = CURRENCIES.find((c) => c.code === data.currency) || CURRENCIES[0];
+        const ratio = nextCur.factor / (prevCur.factor || 1);
+        const conv = (val) => {
+          const raw = clampNum(val, 0, LIMITS.MAX_MONEY, 0) * ratio;
+          return nextCur.decimals === 0 ? Math.round(raw) : Number(raw.toFixed(2));
+        };
+
+        setData((prev) => ({
+          ...prev,
+          currency: nextCur.code,
+          ingredients: prev.ingredients.map((ing) => ({
+            ...ing,
+            pkgPrice: conv(ing.pkgPrice),
+            directCost: conv(ing.directCost)
+          })),
+          packagingCost: conv(prev.packagingCost),
+          energyFixed: conv(prev.energyFixed),
+          monthlyFixedTotal: conv(prev.monthlyFixedTotal),
+          hourlyRate: conv(prev.hourlyRate),
+          currentEyePrice: conv(prev.currentEyePrice),
+          deliveryFee: conv(prev.deliveryFee)
+        }));
+
+        setSimData((prev) => ({
+          ...prev,
+          estimatedCost: conv(prev.estimatedCost),
+          deliveryFee: conv(prev.deliveryFee)
+        }));
+      };
+
+      /* --------------------------------------------------------------------------
+         MOTOR DE COSTOS, AUDITORÍA Y MENSAJES DEL FLUJO "COTIZAR" (3 PASOS)
+      -------------------------------------------------------------------------- */
+      const calc = useMemo(() => {
+        const portions = Math.max(1, Math.round(clampNum(data.portions, 1, LIMITS.MAX_PORTIONS, 1)));
+        const hours = clampNum(data.hours, 0, LIMITS.MAX_HOURS, 0);
+
+        const ingredientsWithSubtotals = data.ingredients.map((ing) => {
+          let computedCost = 0;
+          if (ing.mode === 'direct') {
+            computedCost = clampNum(ing.directCost, 0, LIMITS.MAX_MONEY, 0);
+          } else {
+            const pkgQty = Math.max(0.0001, clampNum(ing.pkgQty, 0.0001, LIMITS.MAX_MONEY, 1));
+            const pkgPrice = clampNum(ing.pkgPrice, 0, LIMITS.MAX_MONEY, 0);
+            const usedQty = clampNum(ing.usedQty, 0, LIMITS.MAX_MONEY, 0);
+            computedCost = (usedQty / pkgQty) * pkgPrice;
+          }
+          return { ...ing, computedCost };
+        });
+
+        const ingredientsTotal = ingredientsWithSubtotals.reduce(
+          (acc, item) => acc + item.computedCost,
+          0
+        );
+
+        const packagingCost = clampNum(data.packagingCost, 0, LIMITS.MAX_MONEY, 0);
+        const wasteCost = ingredientsTotal * (clampNum(data.wastePct, 0, 50, 0) / 100);
+        const energyCost =
+          data.energyMode === 'fixed'
+            ? clampNum(data.energyFixed, 0, LIMITS.MAX_MONEY, 0)
+            : ingredientsTotal * (clampNum(data.energyPct, 0, 60, 0) / 100);
+
+        const fixedCost =
+          data.fixedMode === 'monthly'
+            ? clampNum(data.monthlyFixedTotal, 0, LIMITS.MAX_MONEY, 0) /
+              Math.max(1, clampNum(data.monthlyOrders, 1, 5000, 1))
+            : (ingredientsTotal + packagingCost) * (clampNum(data.fixedPct, 0, 60, 0) / 100);
+
+        const laborCost = hours * clampNum(data.hourlyRate, 0, LIMITS.MAX_MONEY, 0);
+        const hardExpenses =
+          ingredientsTotal + wasteCost + packagingCost + energyCost + fixedCost;
+        const totalRealCost = hardExpenses + laborCost;
+        const costPerPortion = totalRealCost / portions;
+
+        const buildTier = (marginPct) => {
+          const netProfit = totalRealCost * (marginPct / 100);
+          const price = totalRealCost + netProfit;
+          return {
+            marginPct,
+            price,
+            perPortion: price / portions,
+            netProfit,
+            pocketTotal: laborCost + netProfit
+          };
+        };
+
+        return {
+          portions,
+          hours,
+          ingredientsWithSubtotals,
+          ingredientsTotal,
+          packagingCost,
+          wasteCost,
+          energyCost,
+          fixedCost,
+          laborCost,
+          hardExpenses,
+          totalRealCost,
+          costPerPortion,
+          tiers: {
+            min: buildTier(15),
+            fair: buildTier(30),
+            premium: buildTier(50)
+          }
+        };
+      }, [data]);
+
+      const chartSegments = useMemo(() => {
+        const total = calc.totalRealCost > 0 ? calc.totalRealCost : 1;
+        return [
+          {
+            label: 'Ingredientes + Merma',
+            value: calc.ingredientsTotal + calc.wasteCost,
+            pct: ((calc.ingredientsTotal + calc.wasteCost) / total) * 100,
+            color: 'bg-rose-500'
+          },
+          {
+            label: 'Empaque',
+            value: calc.packagingCost,
+            pct: (calc.packagingCost / total) * 100,
+            color: 'bg-amber-500'
+          },
+          {
+            label: 'Energía + Fijos',
+            value: calc.energyCost + calc.fixedCost,
+            pct: ((calc.energyCost + calc.fixedCost) / total) * 100,
+            color: 'bg-indigo-500'
+          },
+          {
+            label: 'Tu Mano de Obra',
+            value: calc.laborCost,
+            pct: (calc.laborCost / total) * 100,
+            color: 'bg-emerald-500'
+          }
+        ];
+      }, [calc]);
+
+      const auditResult = useMemo(() => {
+        const eyePrice = clampNum(data.currentEyePrice, 0, LIMITS.MAX_MONEY, 0);
+        const diffFromRealCost = eyePrice - calc.totalRealCost;
+        const realMarginPct =
+          calc.totalRealCost > 0 ? (diffFromRealCost / calc.totalRealCost) * 100 : 0;
+
+        let status = 'healthy';
+        let laborLostPct = 0;
+
+        if (eyePrice < calc.hardExpenses) {
+          status = 'loss_hard';
+          laborLostPct = 100;
+        } else if (eyePrice < calc.totalRealCost) {
+          status = 'loss_labor';
+          const coveredLabor = Math.max(0, eyePrice - calc.hardExpenses);
+          laborLostPct =
+            calc.laborCost > 0
+              ? Math.max(0, ((calc.laborCost - coveredLabor) / calc.laborCost) * 100)
+              : 0;
+        } else if (realMarginPct < 18) {
+          status = 'low_margin';
+        }
+
+        const silentDrivers = [
+          { name: 'Tu Mano de Obra', value: calc.laborCost },
+          { name: 'Empaque y presentación', value: calc.packagingCost },
+          { name: 'Gastos fijos', value: calc.fixedCost },
+          { name: 'Energía (horno/frío)', value: calc.energyCost },
+          { name: 'Merma', value: calc.wasteCost }
+        ].sort((a, b) => b.value - a.value);
+
+        return {
+          eyePrice,
+          diffFromRealCost,
+          realMarginPct,
+          status,
+          laborLostPct,
+          topSilentDriver: silentDrivers[0] || { name: 'Mano de Obra', value: 0 }
+        };
+      }, [data.currentEyePrice, calc]);
+
+      const quoteMessages = useMemo(() => {
+        const selectedTier = calc.tiers[data.quoteTier] || calc.tiers.fair;
+        const extraDelivery = data.deliveryType === 'delivery' ? data.deliveryFee : 0;
+        const rawExactTotal = selectedTier.price + extraDelivery;
+        const exactTotal =
+          currencyObj.decimals === 0 ? Math.round(rawExactTotal) : rawExactTotal;
+        const pct = clampNum(data.depositPct, 0, 100, 50);
+
+        const exactDeposit =
+          currencyObj.decimals === 0
+            ? Math.round(exactTotal * (pct / 100))
+            : exactTotal * (pct / 100);
+        const exactPending = Math.max(0, exactTotal - exactDeposit);
+
+        const {
+          roundedTotal,
+          roundedDelivery,
+          roundedDeposit,
+          roundedPending,
+          stepBadge
+        } = computeCommercialRounding(selectedTier.price, pct, extraDelivery);
+
+        const cleanClient = (data.clientName || '').trim();
+        const greeting = cleanClient
+          ? `¡Hola ${cleanClient}! Qué gusto saludarte.`
+          : '¡Hola! Qué gusto saludarte.';
+        const formattedQuoteDate = formatDateTimeForWhatsApp(data.deliveryDate);
+        const dateLine = formattedQuoteDate
+          ? `\n• Fecha/hora: ${formattedQuoteDate}`
+          : '';
+        const cleanQuoteNotes = (data.quoteNotes || '').trim();
+        const notesLine = cleanQuoteNotes
+          ? `\n\nCondiciones: ${cleanQuoteNotes}`
+          : '';
+
+        const deliveryRoundedLine =
+          data.deliveryType === 'delivery'
+            ? `\n• Entrega: Envío a domicilio (${roundedDelivery > 0 ? fmtRounded(roundedDelivery) : 'Incluido'})`
+            : '\n• Entrega: Retiro acordado';
+
+        const deliveryExactLine =
+          data.deliveryType === 'delivery'
+            ? `\n• Entrega: Envío a domicilio (${extraDelivery > 0 ? fmt(extraDelivery) : 'Incluido'})`
+            : '\n• Entrega: Retiro acordado';
+
+        const roundedMessage = `${greeting} Te comparto la cotización de tu pedido:
+
+*${data.recipeName || 'Pedido Especial de Pastelería'}*
+• Rendimiento: ${calc.portions} porciones${dateLine}${deliveryRoundedLine}
+
+*Total del pedido:* ${fmtRounded(roundedTotal)}
+• Anticipo para reservar (${pct}%): ${fmtRounded(roundedDeposit)}
+• Saldo contra entrega: ${fmtRounded(roundedPending)}${notesLine}
+
+¿Confirmamos tu pedido para separar tu fecha?`;
+
+        const exactMessage = `${greeting} Te comparto la cotización de tu pedido:
+
+*${data.recipeName || 'Pedido Especial de Pastelería'}*
+• Rendimiento: ${calc.portions} porciones${dateLine}${deliveryExactLine}
+
+*Total del pedido:* ${fmt(exactTotal)}
+• Anticipo para reservar (${pct}%): ${fmt(exactDeposit)}
+• Saldo contra entrega: ${fmt(exactPending)}${notesLine}
+
+¿Confirmamos tu pedido para separar tu fecha?`;
+
+        return {
+          exactTotal,
+          roundedTotal,
+          roundedDeposit,
+          roundedPending,
+          stepBadge,
+          roundedMessage,
+          exactMessage
+        };
+      }, [data, calc, currencyObj]);
+
+      /* --------------------------------------------------------------------------
+         MOTOR Y MENSAJE WHATSAPP PARA FLUJO "SIMULAR" (COTIZACIÓN RÁPIDA)
+      -------------------------------------------------------------------------- */
+      const simMessages = useMemo(() => {
+        const baseVal = clampNum(simData.estimatedCost, 0, LIMITS.MAX_MONEY, 0);
+        const appliedMargin =
+          simData.valueMode === 'cost_plus_margin'
+            ? clampNum(simData.marginPct, -30, 100, 30)
+            : clampNum(simData.marginPct, -30, 100, 0);
+
+        const productSalePrice = Math.max(0, baseVal * (1 + appliedMargin / 100));
+        const estimatedGain = productSalePrice - baseVal;
+        const extraDelivery = simData.deliveryType === 'delivery' ? simData.deliveryFee : 0;
+
+        const pct = clampNum(simData.depositPct, 0, 100, 50);
+
+        const {
+          roundedTotal,
+          roundedDelivery,
+          roundedDeposit,
+          roundedPending,
+          stepBadge
+        } = computeCommercialRounding(productSalePrice, pct, extraDelivery);
+
+        const cleanSimClient = (simData.clientName || '').trim();
+        const greeting = cleanSimClient
+          ? `¡Hola ${cleanSimClient}! Qué gusto saludarte.`
+          : '¡Hola! Qué gusto saludarte.';
+
+        const cleanFeatures = (simData.features || '').trim();
+        const featuresLine = cleanFeatures
+          ? `\n• Detalles: ${cleanFeatures}`
+          : '';
+
+        const formattedDeliveryDate = formatDateTimeForWhatsApp(simData.deliveryDate);
+        const dateLine = formattedDeliveryDate
+          ? `\n• Fecha de entrega: ${formattedDeliveryDate}`
+          : '';
+
+        const deliveryRoundedLine =
+          simData.deliveryType === 'delivery'
+            ? `\n• Entrega: Envío a domicilio (${roundedDelivery > 0 ? fmtRounded(roundedDelivery) : 'Incluido'})`
+            : '\n• Entrega: Retiro acordado';
+
+        const cleanSimNotes = (simData.notes || '').trim();
+        const notesLine = cleanSimNotes ? `\n\nCondiciones: ${cleanSimNotes}` : '';
+
+        const roundedMessage = `${greeting} Te comparto la cotización de tu pedido:
+
+*${simData.productName || 'Pedido Especial de Pastelería'}*${featuresLine}${dateLine}${deliveryRoundedLine}
+
+*Total del pedido:* ${fmtRounded(roundedTotal)}
+• Anticipo para reservar (${pct}%): ${fmtRounded(roundedDeposit)}
+• Saldo contra entrega: ${fmtRounded(roundedPending)}${notesLine}
+
+¿Confirmamos tu pedido para separar tu cupo?`;
+
+        return {
+          baseVal,
+          appliedMargin,
+          productSalePrice,
+          estimatedGain,
+          formattedDeliveryDate,
+          roundedTotal,
+          roundedDeposit,
+          roundedPending,
+          stepBadge,
+          roundedMessage
+        };
+      }, [simData, currencyObj]);
+
+      /* --------------------------------------------------------------------------
+         ACCIONES DE INTERFAZ
+      -------------------------------------------------------------------------- */
+      const applyTemplateConfirmed = (tplKey) => {
+        const nextState = buildTemplateState(tplKey, data.currency);
+        setData(nextState);
+        setPendingTemplate(null);
+      };
+
+      const addIngredient = () => {
+        if (data.ingredients.length >= LIMITS.MAX_INGREDIENTS) return;
+        const newIng = {
+          id: `ing_${Date.now()}`,
+          name: '',
+          mode: 'rule3',
+          pkgQty: 1000,
+          pkgPrice: 0,
+          usedQty: 250,
+          unit: 'g',
+          directCost: 0
+        };
+        setData((prev) => ({
+          ...prev,
+          ingredients: [...prev.ingredients, newIng]
+        }));
+      };
+
+      const updateIngredient = (id, field, val) => {
+        setData((prev) => ({
+          ...prev,
+          ingredients: prev.ingredients.map((ing) =>
+            ing.id === id ? { ...ing, [field]: val } : ing
+          )
+        }));
+      };
+
+      const removeIngredient = (id) => {
+        if (data.ingredients.length <= 1) return;
+        setData((prev) => ({
+          ...prev,
+          ingredients: prev.ingredients.filter((ing) => ing.id !== id)
+        }));
+      };
+
+      const toggleSimChecklist = (id) => {
+        setSimData((prev) => {
+          const exists = prev.checkedItems.includes(id);
+          return {
+            ...prev,
+            checkedItems: exists
+              ? prev.checkedItems.filter((item) => item !== id)
+              : [...prev.checkedItems, id]
+          };
+        });
+      };
+
+      const triggerCopy = async (text, key) => {
+        const ok = await copyToClipboard(text);
+        if (ok) {
+          setCopiedKey(key);
+          setTimeout(() => setCopiedKey(''), 2400);
+        }
+      };
+
+      const handleOpenAudit = () => {
+        setShowAuditInQuote((prev) => {
+          const next = !prev;
+          if (next) {
+            setTimeout(() => {
+              auditSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 80);
+          }
+          return next;
+        });
+      };
+
+      const uncheckedSimCount = SIMULATOR_CHECKLIST.length - simData.checkedItems.length;
+
+      return (
+        <div ref={containerRef} className="min-h-screen w-full pb-safe-dock md:pb-12">
+          {/* ====================================================================
+              BARRA SUPERIOR DE APLICACIÓN NATIVA (TOP BAR)
+          ==================================================================== */}
+          <header className="sticky top-0 z-40 backdrop-blur-xl bg-white/85 dark:bg-slate-950/85 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
+            <div className="max-w-5xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2">
+              {/* Marca clickeable para volver al Dashboard Principal */}
+              <button
+                type="button"
+                onClick={() => setAppView('home')}
+                className="flex items-center gap-3 min-w-0 text-left group"
+              >
+                <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-rose-600 via-rose-500 to-amber-500 text-white flex items-center justify-center shadow-md shadow-rose-500/20 shrink-0 ring-1 ring-white/20 group-hover:scale-105 transition-transform">
+                  <ChefHat className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">
+                      Cobra Justo
+                    </span>
+                    <span className="hidden sm:inline-flex items-center rounded-full bg-rose-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-600 dark:text-rose-300">
+                      {currencyObj.code}
+                    </span>
+                  </div>
+                  <p className="text-[11px] sm:text-xs font-medium text-slate-500 truncate">
+                    {appView === 'home'
+                      ? 'Dashboard Principal • Elige cómo cotizar hoy'
+                      : appView === 'quote'
+                      ? `Cotizar Pedido • Paso 0${activeStep} de 03`
+                      : 'Simulador Rápido • Cotización al instante'}
+                  </p>
+                </div>
+              </button>
+
+              {/* Controles rápidos: Inicio (escritorio), Moneda y Tema del Sistema Operativo */}
+              <div className="flex items-center gap-2 shrink-0">
+                {appView !== 'home' && (
+                  <button
+                    type="button"
+                    onClick={() => setAppView('home')}
+                    className="hidden sm:inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition"
+                  >
+                    <Home className="w-3.5 h-3.5 text-rose-600" />
+                    <span>Inicio</span>
+                  </button>
+                )}
+
+                <div className="relative flex items-center">
+                  <Globe className="w-3.5 h-3.5 text-rose-500 absolute left-2.5 pointer-events-none" />
+                  <select
+                    aria-label="Moneda activa"
+                    value={data.currency}
+                    onChange={(e) => handleCurrencyChange(e.target.value)}
+                    className="rounded-2xl border border-slate-200/90 bg-slate-100/80 pl-8 pr-2.5 py-1.5 text-xs font-extrabold text-slate-800 shadow-sm focus:border-rose-500 focus:outline-none max-w-[122px] sm:max-w-[190px] truncate"
+                  >
+                    {CURRENCIES.map((cur) => (
+                      <option key={cur.code} value={cur.code}>
+                        {cur.code} ({cur.symbol}) — {cur.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={cycleThemeMode}
+                  title="Cambiar apariencia (Auto OS / Claro / Oscuro)"
+                  className="inline-flex items-center gap-1.5 rounded-2xl border border-slate-200/90 bg-slate-100/80 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-200/70 transition"
+                >
+                  {themeMode === 'system' && <Monitor className="w-4 h-4 text-indigo-500" />}
+                  {themeMode === 'light' && <Sun className="w-4 h-4 text-amber-500" />}
+                  {themeMode === 'dark' && <Moon className="w-4 h-4 text-rose-400" />}
+                  <span className="hidden sm:inline">
+                    {themeMode === 'system' ? 'Auto OS' : themeMode === 'light' ? 'Claro' : 'Oscuro'}
+                  </span>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          {/* ====================================================================
+              CONTENIDO CENTRAL DE LA APLICACIÓN
+          ==================================================================== */}
+          <main className="w-full max-w-5xl mx-auto px-3.5 sm:px-6 pt-5 sm:pt-8 space-y-6">
+            {/* ==================================================================
+                VISTA 1: DASHBOARD PRINCIPAL (HOME)
+            ================================================================== */}
+            {appView === 'home' && (
+              <section className="max-w-3xl mx-auto space-y-6 py-2 sm:py-4">
+                {/* 1. Título Principal Cobra Justo */}
+                <div className="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-6 sm:p-8 text-center space-y-3">
+                  <div className="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-tr from-rose-600 via-rose-500 to-amber-500 text-white flex items-center justify-center shadow-lg shadow-rose-500/25">
+                    <ChefHat className="w-8 h-8" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-rose-600 border border-rose-200/60">
+                      <Sparkles className="w-3 h-3" /> Pastelería y Postres Rentables
+                    </span>
+                    <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                      Cobra Justo
+                    </h1>
+                    <p className="text-xs sm:text-sm text-slate-500 max-w-lg mx-auto leading-relaxed">
+                      Pasa de cobrar «a ojo» a conocer tu ganancia real y enviar cotizaciones claras por WhatsApp en minutos.
+                    </p>
+                  </div>
+
+                  {/* 2. Selector de Moneda de Trabajo */}
+                  <div className="pt-4 max-w-md mx-auto text-left space-y-2">
+                    <label
+                      htmlFor="home-currency-picker"
+                      className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wider text-slate-600"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <Globe className="w-4 h-4 text-rose-600" />
+                        Escoge la moneda con la que vas a trabajar
+                      </span>
+                      <span className="text-rose-600 font-extrabold">
+                        {currencyObj.symbol} {currencyObj.code}
+                      </span>
+                    </label>
+                    <select
+                      id="home-currency-picker"
+                      value={data.currency}
+                      onChange={(e) => handleCurrencyChange(e.target.value)}
+                      className="w-full rounded-2xl border-2 border-slate-200 bg-slate-50 px-4 py-3.5 text-sm font-extrabold text-slate-900 shadow-sm transition focus:border-rose-500 focus:bg-white focus:outline-none focus:ring-4 focus:ring-rose-500/10"
+                    >
+                      {CURRENCIES.map((cur) => (
+                        <option key={cur.code} value={cur.code}>
+                          {cur.code} ({cur.symbol}) — {cur.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {/* 3. Dos Botones Principales: "Cotizar" y "Simular" */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {/* Botón 1: COTIZAR */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAppView('quote');
+                      setActiveStep(1);
+                    }}
+                    className="group relative text-left rounded-3xl p-6 sm:p-7 bg-gradient-to-br from-rose-600 via-rose-600 to-pink-700 text-white shadow-xl shadow-rose-600/20 hover:shadow-2xl hover:shadow-rose-600/30 hover:-translate-y-0.5 active:scale-[0.99] transition-all flex flex-col justify-between min-h-[210px] border border-rose-400/30"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="w-13 h-13 p-3.5 rounded-2xl bg-white/15 backdrop-blur-md text-white flex items-center justify-center ring-1 ring-white/25">
+                        <Calculator className="w-7 h-7" />
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                        3 Pasos + Auditoría
+                      </span>
+                    </div>
+
+                    <div className="mt-6 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                          Cotizar
+                        </span>
+                        <ArrowRight className="w-6 h-6 text-rose-100 group-hover:translate-x-1 transition-transform shrink-0" />
+                      </div>
+                      <p className="text-xs sm:text-sm text-rose-100 font-medium leading-relaxed">
+                        Para crear un nuevo pedido calculando receta, costos completos, auditoría y mensaje de WhatsApp.
+                      </p>
+                    </div>
+                  </button>
+
+                  {/* Botón 2: SIMULAR */}
+                  <button
+                    type="button"
+                    onClick={() => setAppView('simulate')}
+                    className="group relative text-left rounded-3xl p-6 sm:p-7 bg-white text-slate-900 shadow-md hover:shadow-xl hover:-translate-y-0.5 active:scale-[0.99] transition-all flex flex-col justify-between min-h-[210px] border-2 border-slate-200/90 hover:border-emerald-500"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="p-3.5 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center ring-1 ring-emerald-500/20">
+                        <Zap className="w-7 h-7" />
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 border border-emerald-200">
+                        Envío Rápido
+                      </span>
+                    </div>
+
+                    <div className="mt-6 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                          Simular
+                        </span>
+                        <ArrowRight className="w-6 h-6 text-emerald-600 group-hover:translate-x-1 transition-transform shrink-0" />
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-500 font-medium leading-relaxed">
+                        Cuando ya tienes un valor referencial y quieres enviar una cotización rápida con checklist preventivo.
+                      </p>
+                    </div>
+                  </button>
+                </div>
+              </section>
+            )}
+
+            {/* ==================================================================
+                VISTA 2: FLUJO "COTIZAR" (01 RECETA • 02 COSTOS • 03 COTIZACIÓN + AUDITORÍA)
+            ================================================================== */}
+            {appView === 'quote' && (
+              <div className="space-y-5">
+                {/* Navegador superior de los 3 pasos */}
+                <div className="bg-white rounded-3xl border border-slate-200/80 p-2 shadow-sm">
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {[
+                      { step: 1, num: '01', label: 'Receta', icon: ChefHat },
+                      { step: 2, num: '02', label: 'Costos', icon: Layers },
+                      { step: 3, num: '03', label: 'Cotización', icon: Receipt }
+                    ].map((s) => {
+                      const SIcon = s.icon;
+                      const isCurrent = activeStep === s.step;
+                      return (
+                        <button
+                          key={s.step}
+                          type="button"
+                          onClick={() => setActiveStep(s.step)}
+                          className={`flex items-center justify-center gap-2 py-2.5 px-2 sm:px-4 rounded-2xl text-xs sm:text-sm font-extrabold transition ${
+                            isCurrent
+                              ? 'bg-gradient-to-r from-rose-600 to-pink-600 text-white shadow-sm shadow-rose-500/25'
+                              : 'text-slate-600 hover:bg-slate-100/80'
+                          }`}
+                        >
+                          <SIcon className="w-4 h-4 shrink-0" />
+                          <span>
+                            {s.num} {s.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* --------------------------------------------------------------
+                    PASO 01: RECETA
+                -------------------------------------------------------------- */}
+                {activeStep === 1 && (
+                  <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-6">
+                    <div className="space-y-3">
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                        <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
+                          Paso 01: Receta — Elige una plantilla o carga tus ingredientes
+                        </h2>
+                        <span className="text-xs font-semibold text-slate-500">
+                          Moneda activa: {currencyObj.code} ({currencyObj.symbol})
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                        {Object.entries(RECIPE_TEMPLATES).map(([key, tpl]) => (
+                          <button
+                            key={key}
+                            type="button"
+                            onClick={() => setPendingTemplate(key)}
+                            className="group text-left p-3 rounded-2xl border border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 transition"
+                          >
+                            <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 mb-1">
+                              {tpl.badge}
+                            </span>
+                            <span className="block text-xs sm:text-sm font-bold text-slate-800 group-hover:text-rose-700">
+                              {tpl.label}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+
+                      {pendingTemplate && (
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950">
+                          <div className="flex items-center gap-2 text-xs sm:text-sm font-medium">
+                            <Info className="w-4 h-4 text-amber-600 shrink-0" />
+                            <span>
+                              ¿Cargar la plantilla <strong>{RECIPE_TEMPLATES[pendingTemplate]?.label}</strong>? Reemplazará los ingredientes actuales.
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => applyTemplateConfirmed(pendingTemplate)}
+                              className="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold hover:bg-amber-700 transition"
+                            >
+                              Sí, cargar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setPendingTemplate(null)}
+                              className="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-900 text-xs font-semibold hover:bg-amber-100 transition"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                          Nombre del producto o pastel
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={LIMITS.MAX_TEXT_SHORT}
+                          value={data.recipeName}
+                          onChange={(e) => updateField('recipeName', sanitizeText(e.target.value))}
+                          placeholder="Ej. Torta Tres Leches"
+                          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 shadow-sm focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                          Porciones o unidades que rinde
+                        </label>
+                        <SafeNumberInput
+                          value={data.portions}
+                          min={1}
+                          max={LIMITS.MAX_PORTIONS}
+                          suffix="porc."
+                          ariaLabel="Porciones que rinde"
+                          onChange={(val) => updateField('portions', Math.max(1, Math.round(val)))}
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                          Tiempo total de preparación y lavado
+                        </label>
+                        <SafeNumberInput
+                          value={data.hours}
+                          min={0}
+                          max={LIMITS.MAX_HOURS}
+                          suffix="horas"
+                          ariaLabel="Horas de trabajo"
+                          onChange={(val) => updateField('hours', val)}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 pt-2 border-t border-slate-100">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
+                            Ingredientes de la receta
+                          </h3>
+                          <p className="text-xs text-slate-500">
+                            Calcula por «Regla de 3» según el paquete comprado o escribe el «Costo directo».
+                          </p>
+                        </div>
+                        <div className="text-left sm:text-right">
+                          <span className="text-xs text-slate-500 block">Subtotal ingredientes</span>
+                          <span className="text-base font-extrabold text-rose-600">
+                            {fmt(calc.ingredientsTotal)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-3">
+                        {calc.ingredientsWithSubtotals.map((ing, idx) => (
+                          <div
+                            key={ing.id}
+                            className="rounded-2xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-3"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2 flex-1 min-w-[180px]">
+                                <span className="w-6 h-6 rounded-full bg-rose-100 text-rose-700 text-xs font-bold flex items-center justify-center shrink-0">
+                                  {idx + 1}
+                                </span>
+                                <input
+                                  type="text"
+                                  maxLength={LIMITS.MAX_TEXT_SHORT}
+                                  value={ing.name}
+                                  onChange={(e) =>
+                                    updateIngredient(ing.id, 'name', sanitizeText(e.target.value))
+                                  }
+                                  placeholder="Nombre del ingrediente (ej. Harina)"
+                                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 focus:border-rose-500 focus:outline-none"
+                                />
+                              </div>
+
+                              <div className="flex items-center gap-2">
+                                <div className="inline-flex rounded-xl bg-white p-0.5 border border-slate-200 text-xs">
+                                  <button
+                                    type="button"
+                                    onClick={() => updateIngredient(ing.id, 'mode', 'rule3')}
+                                    className={`px-2.5 py-1 rounded-lg font-semibold transition ${
+                                      ing.mode === 'rule3'
+                                        ? 'bg-rose-600 text-white'
+                                        : 'text-slate-600 hover:text-slate-900'
+                                    }`}
+                                  >
+                                    Regla de 3
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => updateIngredient(ing.id, 'mode', 'direct')}
+                                    className={`px-2.5 py-1 rounded-lg font-semibold transition ${
+                                      ing.mode === 'direct'
+                                        ? 'bg-rose-600 text-white'
+                                        : 'text-slate-600 hover:text-slate-900'
+                                    }`}
+                                  >
+                                    Directo
+                                  </button>
+                                </div>
+
+                                <button
+                                  type="button"
+                                  onClick={() => removeIngredient(ing.id)}
+                                  disabled={data.ingredients.length <= 1}
+                                  title="Eliminar ingrediente"
+                                  className="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 disabled:opacity-30 transition"
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {ing.mode === 'rule3' ? (
+                              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 items-end">
+                                <div>
+                                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                                    Unidad
+                                  </label>
+                                  <select
+                                    value={ing.unit}
+                                    onChange={(e) =>
+                                      updateIngredient(ing.id, 'unit', e.target.value)
+                                    }
+                                    className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-2.5 text-xs font-bold text-slate-700"
+                                  >
+                                    <option value="g">Gramos (g)</option>
+                                    <option value="ml">Mililitros (ml)</option>
+                                    <option value="unid">Unidades</option>
+                                    <option value="lote">Paquete</option>
+                                  </select>
+                                </div>
+                                <div>
+                                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                                    Trae el paquete
+                                  </label>
+                                  <SafeNumberInput
+                                    value={ing.pkgQty}
+                                    min={0.01}
+                                    suffix={ing.unit}
+                                    onChange={(val) => updateIngredient(ing.id, 'pkgQty', val)}
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                                    Precio paquete
+                                  </label>
+                                  <SafeNumberInput
+                                    value={ing.pkgPrice}
+                                    min={0}
+                                    prefix={currencyObj.symbol}
+                                    onChange={(val) => updateIngredient(ing.id, 'pkgPrice', val)}
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                                    Cantidad usada
+                                  </label>
+                                  <SafeNumberInput
+                                    value={ing.usedQty}
+                                    min={0}
+                                    suffix={ing.unit}
+                                    onChange={(val) => updateIngredient(ing.id, 'usedQty', val)}
+                                  />
+                                </div>
+                                <div className="col-span-2 sm:col-span-1 bg-white rounded-xl border border-rose-100 px-3 py-2 text-right">
+                                  <span className="block text-[10px] font-bold uppercase text-slate-400">
+                                    Costo usado
+                                  </span>
+                                  <span className="text-sm font-extrabold text-rose-700">
+                                    {fmt(ing.computedCost)}
+                                  </span>
+                                </div>
+                              </div>
+                            ) : (
+                              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+                                <div className="sm:col-span-2">
+                                  <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                                    Costo exacto gastado en esta receta
+                                  </label>
+                                  <SafeNumberInput
+                                    value={ing.directCost}
+                                    min={0}
+                                    prefix={currencyObj.symbol}
+                                    onChange={(val) => updateIngredient(ing.id, 'directCost', val)}
+                                  />
+                                </div>
+                                <div className="bg-white rounded-xl border border-rose-100 px-3 py-2 text-right">
+                                  <span className="block text-[10px] font-bold uppercase text-slate-400">
+                                    Costo usado
+                                  </span>
+                                  <span className="text-sm font-extrabold text-rose-700">
+                                    {fmt(ing.computedCost)}
+                                  </span>
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                        <button
+                          type="button"
+                          onClick={addIngredient}
+                          disabled={data.ingredients.length >= LIMITS.MAX_INGREDIENTS}
+                          className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-rose-300 bg-rose-50/50 px-4 py-2.5 text-xs sm:text-sm font-bold text-rose-700 hover:bg-rose-100/60 disabled:opacity-40 transition"
+                        >
+                          <Plus className="w-4 h-4" />
+                          Añadir ingrediente ({data.ingredients.length}/{LIMITS.MAX_INGREDIENTS})
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setActiveStep(2)}
+                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-3 text-sm font-bold text-white shadow-md shadow-rose-500/20 hover:bg-rose-700 transition"
+                        >
+                          <span>Continuar a 02 Costos</span>
+                          <ArrowRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+                )}
+
+                {/* --------------------------------------------------------------
+                    PASO 02: COSTOS
+                -------------------------------------------------------------- */}
+                {activeStep === 2 && (
+                  <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-6">
+                    <div>
+                      <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
+                        Paso 02: Costos Completos del Producto
+                      </h2>
+                      <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+                        Incluye empaque, merma, energía, gastos fijos y el pago justo por tus horas de trabajo.
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {/* Empaque */}
+                      <div className="rounded-2xl border border-slate-200 p-4 space-y-3 bg-slate-50/50">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Package className="w-5 h-5 text-amber-600" />
+                            <h3 className="text-sm font-extrabold text-slate-800">
+                              1. Empaque y Presentación
+                            </h3>
+                          </div>
+                          <span className="text-sm font-extrabold text-amber-700">
+                            {fmt(calc.packagingCost)}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500">
+                          Caja, base/blonda rígida, capacillos, cinta, etiqueta o tarjeta.
+                        </p>
+                        <SafeNumberInput
+                          value={data.packagingCost}
+                          min={0}
+                          prefix={currencyObj.symbol}
+                          ariaLabel="Costo de empaque"
+                          onChange={(val) => updateField('packagingCost', val)}
+                        />
+                      </div>
+
+                      {/* Merma */}
+                      <div className="rounded-2xl border border-slate-200 p-4 space-y-3 bg-slate-50/50">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Layers className="w-5 h-5 text-purple-600" />
+                            <h3 className="text-sm font-extrabold text-slate-800">
+                              2. Merma y Desperdicio
+                            </h3>
+                          </div>
+                          <span className="text-sm font-extrabold text-purple-700">
+                            {fmt(calc.wasteCost)}
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {[
+                            { label: '3% Baja', val: 3 },
+                            { label: '5% Estándar', val: 5 },
+                            { label: '8% Decoración', val: 8 }
+                          ].map((opt) => (
+                            <button
+                              key={opt.val}
+                              type="button"
+                              onClick={() => updateField('wastePct', opt.val)}
+                              className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${
+                                data.wastePct === opt.val
+                                  ? 'bg-purple-600 text-white border-purple-600'
+                                  : 'bg-white text-slate-700 border-slate-200 hover:bg-purple-50'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          ))}
+                        </div>
+                        <SafeNumberInput
+                          value={data.wastePct}
+                          min={0}
+                          max={50}
+                          suffix="%"
+                          ariaLabel="Porcentaje de merma"
+                          onChange={(val) => updateField('wastePct', val)}
+                        />
+                      </div>
+
+                      {/* Energía */}
+                      <div className="rounded-2xl border border-slate-200 p-4 space-y-3 bg-slate-50/50">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Flame className="w-5 h-5 text-orange-600" />
+                            <h3 className="text-sm font-extrabold text-slate-800">
+                              3. Energía (Horno, Gas, Frío)
+                            </h3>
+                          </div>
+                          <span className="text-sm font-extrabold text-orange-700">
+                            {fmt(calc.energyCost)}
+                          </span>
+                        </div>
+
+                        <div className="inline-flex rounded-xl bg-white p-0.5 border border-slate-200 text-xs">
+                          <button
+                            type="button"
+                            onClick={() => updateField('energyMode', 'percent')}
+                            className={`px-3 py-1 rounded-lg font-bold transition ${
+                              data.energyMode === 'percent'
+                                ? 'bg-orange-600 text-white'
+                                : 'text-slate-600'
+                            }`}
+                          >
+                            % Guiado
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => updateField('energyMode', 'fixed')}
+                            className={`px-3 py-1 rounded-lg font-bold transition ${
+                              data.energyMode === 'fixed'
+                                ? 'bg-orange-600 text-white'
+                                : 'text-slate-600'
+                            }`}
+                          >
+                            Monto fijo
+                          </button>
+                        </div>
+
+                        {data.energyMode === 'percent' ? (
+                          <div className="space-y-2">
+                            <div className="flex flex-wrap gap-1.5">
+                              {[
+                                { label: '6% Frío', val: 6 },
+                                { label: '10% Horno normal', val: 10 },
+                                { label: '15% Horno largo', val: 15 }
+                              ].map((opt) => (
+                                <button
+                                  key={opt.val}
+                                  type="button"
+                                  onClick={() => updateField('energyPct', opt.val)}
+                                  className={`px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${
+                                    data.energyPct === opt.val
+                                      ? 'bg-orange-600 text-white border-orange-600'
+                                      : 'bg-white text-slate-700 border-slate-200'
+                                  }`}
+                                >
+                                  {opt.label}
+                                </button>
+                              ))}
+                            </div>
+                            <SafeNumberInput
+                              value={data.energyPct}
+                              min={0}
+                              max={60}
+                              suffix="%"
+                              onChange={(val) => updateField('energyPct', val)}
+                            />
+                          </div>
+                        ) : (
+                          <SafeNumberInput
+                            value={data.energyFixed}
+                            min={0}
+                            prefix={currencyObj.symbol}
+                            onChange={(val) => updateField('energyFixed', val)}
+                          />
+                        )}
+                      </div>
+
+                      {/* Gastos fijos */}
+                      <div className="rounded-2xl border border-slate-200 p-4 space-y-3 bg-slate-50/50">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <DollarSign className="w-5 h-5 text-indigo-600" />
+                            <h3 className="text-sm font-extrabold text-slate-800">
+                              4. Gastos Fijos
+                            </h3>
+                          </div>
+                          <span className="text-sm font-extrabold text-indigo-700">
+                            {fmt(calc.fixedCost)}
+                          </span>
+                        </div>
+
+                        <div className="inline-flex rounded-xl bg-white p-0.5 border border-slate-200 text-xs">
+                          <button
+                            type="button"
+                            onClick={() => updateField('fixedMode', 'percent')}
+                            className={`px-3 py-1 rounded-lg font-bold transition ${
+                              data.fixedMode === 'percent'
+                                ? 'bg-indigo-600 text-white'
+                                : 'text-slate-600'
+                            }`}
+                          >
+                            % Sugerido (10%)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => updateField('fixedMode', 'monthly')}
+                            className={`px-3 py-1 rounded-lg font-bold transition ${
+                              data.fixedMode === 'monthly'
+                                ? 'bg-indigo-600 text-white'
+                                : 'text-slate-600'
+                            }`}
+                          >
+                            Dividir mes
+                          </button>
+                        </div>
+
+                        {data.fixedMode === 'percent' ? (
+                          <SafeNumberInput
+                            value={data.fixedPct}
+                            min={0}
+                            max={60}
+                            suffix="%"
+                            onChange={(val) => updateField('fixedPct', val)}
+                          />
+                        ) : (
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                                Gastos mes
+                              </label>
+                              <SafeNumberInput
+                                value={data.monthlyFixedTotal}
+                                min={0}
+                                prefix={currencyObj.symbol}
+                                onChange={(val) => updateField('monthlyFixedTotal', val)}
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-[11px] font-semibold text-slate-500 mb-1">
+                                Pedidos mes
+                              </label>
+                              <SafeNumberInput
+                                value={data.monthlyOrders}
+                                min={1}
+                                max={5000}
+                                suffix="ped."
+                                onChange={(val) =>
+                                  updateField('monthlyOrders', Math.max(1, Math.round(val)))
+                                }
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Valor por hora */}
+                    <div className="rounded-2xl border-2 border-emerald-200 bg-emerald-50/60 p-4 sm:p-5 space-y-3">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                            <Clock className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <h3 className="text-sm sm:text-base font-extrabold text-emerald-950">
+                              5. Tu Valor por Hora (Mano de Obra)
+                            </h3>
+                            <p className="text-xs text-emerald-800">
+                              Asegura el pago de tu tiempo además de la ganancia del negocio.
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-left sm:text-right">
+                          <span className="text-xs font-semibold text-emerald-700 block">
+                            {data.hours} h × {fmt(data.hourlyRate)}
+                          </span>
+                          <span className="text-lg font-extrabold text-emerald-800">
+                            {fmt(calc.laborCost)}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                        <div>
+                          <label className="block text-xs font-bold text-emerald-900 mb-1">
+                            Pago deseado por hora trabajada
+                          </label>
+                          <SafeNumberInput
+                            value={data.hourlyRate}
+                            min={0}
+                            prefix={currencyObj.symbol}
+                            suffix="/ hora"
+                            onChange={(val) => updateField('hourlyRate', val)}
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-emerald-900 mb-1">
+                            Horas dedicadas a esta receta
+                          </label>
+                          <SafeNumberInput
+                            value={data.hours}
+                            min={0}
+                            max={LIMITS.MAX_HOURS}
+                            suffix="horas"
+                            onChange={(val) => updateField('hours', val)}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setActiveStep(1)}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
+                      >
+                        <ArrowLeft className="w-4 h-4" />
+                        <span>Volver a 01 Receta</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setActiveStep(3)}
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-rose-500/20 hover:bg-rose-700 transition"
+                      >
+                        <span>Ver 03 Cotización</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </section>
+                )}
+
+                {/* --------------------------------------------------------------
+                    PASO 03: COTIZACIÓN + BOTÓN DE AUDITORÍA + WHATSAPP DOBLE
+                -------------------------------------------------------------- */}
+                {activeStep === 3 && (
+                  <section className="space-y-5">
+                    {/* Encabezado de Cotización con Botón de Auditoría */}
+                    <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+                      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div>
+                          <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
+                            Paso 03: Cotización de {data.recipeName || 'tu Producto'}
+                          </h2>
+                          <p className="text-xs sm:text-sm text-slate-500">
+                            Costo Base Real: <strong>{fmt(calc.totalRealCost)}</strong> ({calc.portions} porciones • {fmt(calc.costPerPortion)} c/u)
+                          </p>
+                        </div>
+
+                        {/* Botón destacado de Auditoría solicitado */}
+                        <button
+                          type="button"
+                          onClick={handleOpenAudit}
+                          className={`inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-xs sm:text-sm font-extrabold transition shadow-sm ${
+                            showAuditInQuote
+                              ? 'bg-slate-900 text-white dark:bg-amber-500 dark:text-slate-950'
+                              : 'bg-amber-50 text-amber-950 border-2 border-amber-300 hover:bg-amber-100'
+                          }`}
+                        >
+                          <TrendingUp className="w-4 h-4 text-rose-600 dark:text-current" />
+                          <span>
+                            {showAuditInQuote
+                              ? 'Ocultar Auditoría del Producto'
+                              : 'Auditoría: Evaluar y Auditar Producto'}
+                          </span>
+                        </button>
+                      </div>
+
+                      {/* Barra visual de composición del costo */}
+                      <div className="space-y-2">
+                        <div className="h-3.5 w-full rounded-full bg-slate-100 overflow-hidden flex">
+                          {chartSegments.map((seg) => (
+                            <div
+                              key={seg.label}
+                              style={{ width: `${Math.max(0, seg.pct)}%` }}
+                              className={`${seg.color} h-full transition-all duration-300`}
+                              title={`${seg.label}: ${fmt(seg.value)}`}
+                            />
+                          ))}
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+                          {chartSegments.map((seg) => (
+                            <div key={seg.label} className="flex items-center gap-2 text-xs">
+                              <span className={`w-2.5 h-2.5 rounded-full ${seg.color} shrink-0`} />
+                              <div className="truncate">
+                                <span className="text-slate-500 block truncate">{seg.label}</span>
+                                <span className="font-bold text-slate-800">
+                                  {fmt(seg.value)} ({Math.round(seg.pct)}%)
+                                </span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* PANEL DE AUDITORÍA INTEGRADO EN LA PÁGINA DE COTIZACIÓN */}
+                    {showAuditInQuote && (
+                      <div
+                        ref={auditSectionRef}
+                        className="bg-white rounded-3xl border-2 border-amber-300 shadow-md p-4 sm:p-6 space-y-5"
+                      >
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div>
+                            <span className="inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wider text-rose-600">
+                              <TrendingUp className="w-3.5 h-3.5" /> Auditoría de Ganancia en Vivo
+                            </span>
+                            <h3 className="text-base sm:text-lg font-extrabold text-slate-900 mt-0.5">
+                              Evalúa tu precio «a ojo» frente a los costos reales
+                            </h3>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setShowAuditInQuote(false)}
+                            className="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-slate-100 text-xs font-bold text-slate-700 hover:bg-slate-200 transition"
+                          >
+                            Cerrar auditoría
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                          <div>
+                            <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                              ¿A qué precio vendías o pensabas vender este producto?
+                            </label>
+                            <SafeNumberInput
+                              value={data.currentEyePrice}
+                              min={0}
+                              prefix={currencyObj.symbol}
+                              onChange={(val) => updateField('currentEyePrice', val)}
+                            />
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-3 text-center">
+                            <div className="bg-white p-3 rounded-xl border border-slate-200">
+                              <span className="text-[11px] font-semibold text-slate-400 block">
+                                Costo Total Real
+                              </span>
+                              <span className="text-base font-extrabold text-slate-900">
+                                {fmt(calc.totalRealCost)}
+                              </span>
+                            </div>
+                            <div className="bg-white p-3 rounded-xl border border-rose-200">
+                              <span className="text-[11px] font-semibold text-rose-500 block">
+                                Precio Justo (+30%)
+                              </span>
+                              <span className="text-base font-extrabold text-rose-700">
+                                {fmt(calc.tiers.fair.price)}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        {auditResult.status === 'loss_hard' && (
+                          <div className="rounded-2xl bg-red-50 border-2 border-red-200 p-4 space-y-1.5">
+                            <div className="flex items-center gap-2 text-red-800 font-extrabold text-sm">
+                              <AlertTriangle className="w-5 h-5 text-red-600 shrink-0" />
+                              <span>ALERTA ROJA: Estás perdiendo dinero en materiales y regalando tu tiempo</span>
+                            </div>
+                            <p className="text-xs sm:text-sm text-red-900 leading-relaxed">
+                              Con {fmt(auditResult.eyePrice)} ni siquiera cubres insumos, empaque y energía ({fmt(calc.hardExpenses)}). Pierdes <strong>{fmt(Math.abs(auditResult.diffFromRealCost))}</strong> frente al costo real.
+                            </p>
+                          </div>
+                        )}
+
+                        {auditResult.status === 'loss_labor' && (
+                          <div className="rounded-2xl bg-amber-50 border-2 border-amber-300 p-4 space-y-1.5">
+                            <div className="flex items-center gap-2 text-amber-900 font-extrabold text-sm">
+                              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />
+                              <span>CUIDADO: Estás subsidiando el pedido con tu propio sueldo</span>
+                            </div>
+                            <p className="text-xs sm:text-sm text-amber-950 leading-relaxed">
+                              Cubres ingredientes, pero estás regalando el <strong>{Math.round(auditResult.laborLostPct)}% de tus horas de trabajo</strong> y dejando {fmt(0)} de ganancia al negocio. Te faltan <strong>{fmt(calc.tiers.fair.price - auditResult.eyePrice)}</strong> para tu Precio Justo.
+                            </p>
+                          </div>
+                        )}
+
+                        {auditResult.status === 'low_margin' && (
+                          <div className="rounded-2xl bg-blue-50 border border-blue-200 p-4 space-y-1.5">
+                            <div className="flex items-center gap-2 text-blue-900 font-extrabold text-sm">
+                              <Info className="w-5 h-5 text-blue-600 shrink-0" />
+                              <span>Margen bajo ({Math.round(auditResult.realMarginPct)}%): Cubres tus horas, pero ganas poco</span>
+                            </div>
+                            <p className="text-xs sm:text-sm text-blue-900 leading-relaxed">
+                              Pagas tu tiempo ({fmt(calc.laborCost)}), pero la ganancia neta es de solo <strong>{fmt(auditResult.diffFromRealCost)}</strong>. Te recomendamos acercarte a <strong>{fmt(calc.tiers.fair.price)}</strong>.
+                            </p>
+                          </div>
+                        )}
+
+                        {auditResult.status === 'healthy' && (
+                          <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 space-y-1.5">
+                            <div className="flex items-center gap-2 text-emerald-900 font-extrabold text-sm">
+                              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                              <span>¡Producto saludable! (+{Math.round(auditResult.realMarginPct)}% de margen neto)</span>
+                            </div>
+                            <p className="text-xs sm:text-sm text-emerald-900 leading-relaxed">
+                              Recuperas todos los materiales, cobras <strong>{fmt(calc.laborCost)}</strong> por tus horas y tu negocio gana <strong>{fmt(auditResult.diffFromRealCost)}</strong> libres.
+                            </p>
+                          </div>
+                        )}
+
+                        <div className="space-y-2.5">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                            <h4 className="text-xs sm:text-sm font-extrabold text-slate-900">
+                              Desglose de costos auditados
+                            </h4>
+                            <span className="text-xs font-bold text-rose-600">
+                              Mayor costo silencioso: {auditResult.topSilentDriver.name} ({fmt(auditResult.topSilentDriver.value)})
+                            </span>
+                          </div>
+                          {[
+                            { label: 'Ingredientes de la receta', val: calc.ingredientsTotal, color: 'bg-rose-500' },
+                            { label: 'Tu Mano de Obra (tiempo)', val: calc.laborCost, color: 'bg-emerald-500' },
+                            { label: 'Empaque y presentación', val: calc.packagingCost, color: 'bg-amber-500' },
+                            { label: 'Gastos fijos del taller/casa', val: calc.fixedCost, color: 'bg-indigo-500' },
+                            { label: 'Energía (horno, gas y frío)', val: calc.energyCost, color: 'bg-orange-500' },
+                            { label: 'Merma de preparación', val: calc.wasteCost, color: 'bg-purple-500' }
+                          ].map((row) => {
+                            const pct =
+                              calc.totalRealCost > 0 ? (row.val / calc.totalRealCost) * 100 : 0;
+                            return (
+                              <div key={row.label} className="space-y-1">
+                                <div className="flex justify-between text-xs font-semibold">
+                                  <span className="text-slate-700">{row.label}</span>
+                                  <span className="text-slate-900 font-bold">
+                                    {fmt(row.val)} ({Math.round(pct)}%)
+                                  </span>
+                                </div>
+                                <div className="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full ${row.color}`}
+                                    style={{ width: `${Math.min(100, Math.max(2, pct))}%` }}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Tarjetas con los 3 Precios Estratégicos */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {[
+                        {
+                          key: 'min',
+                          badge: 'Mínimo Seguro (+15%)',
+                          title: 'Promoción / Volumen',
+                          desc: 'Cubre todos tus costos y tus horas sin perder dinero.',
+                          data: calc.tiers.min,
+                          featured: false
+                        },
+                        {
+                          key: 'fair',
+                          badge: 'Recomendado (+30%)',
+                          title: 'Precio Cobra Justo',
+                          desc: 'Paga tu tiempo y deja ganancia real para crecer.',
+                          data: calc.tiers.fair,
+                          featured: true
+                        },
+                        {
+                          key: 'premium',
+                          badge: 'Alta Complejidad (+50%)',
+                          title: 'Personalizado / Urgente',
+                          desc: 'Para diseños exclusivos o pedidos con poco tiempo.',
+                          data: calc.tiers.premium,
+                          featured: false
+                        }
+                      ].map((card) => {
+                        const isSelected = data.quoteTier === card.key;
+                        return (
+                          <div
+                            key={card.key}
+                            onClick={() => updateField('quoteTier', card.key)}
+                            className={`cursor-pointer rounded-3xl p-5 transition flex flex-col justify-between border-2 ${
+                              card.featured
+                                ? 'bg-gradient-to-b from-rose-600 to-rose-700 text-white border-rose-600 shadow-lg shadow-rose-500/20'
+                                : 'bg-white text-slate-900 border-slate-200 hover:border-rose-300 shadow-sm'
+                            }`}
+                          >
+                            <div className="space-y-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <span
+                                  className={`text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full ${
+                                    card.featured
+                                      ? 'bg-white/20 text-white'
+                                      : 'bg-slate-100 text-slate-700'
+                                  }`}
+                                >
+                                  {card.badge}
+                                </span>
+                                {isSelected && (
+                                  <span
+                                    className={`text-xs font-bold inline-flex items-center gap-1 ${
+                                      card.featured ? 'text-rose-100' : 'text-rose-600'
+                                    }`}
+                                  >
+                                    <CheckCircle2 className="w-4 h-4" /> Seleccionado
+                                  </span>
+                                )}
+                              </div>
+
+                              <div>
+                                <h3 className="text-base font-extrabold">{card.title}</h3>
+                                <p
+                                  className={`text-xs mt-0.5 leading-relaxed ${
+                                    card.featured ? 'text-rose-100' : 'text-slate-500'
+                                  }`}
+                                >
+                                  {card.desc}
+                                </p>
+                              </div>
+                            </div>
+
+                            <div className="mt-5 pt-4 border-t border-current/10 space-y-3">
+                              <div>
+                                <span
+                                  className={`text-[11px] font-semibold uppercase tracking-wider block ${
+                                    card.featured ? 'text-rose-100' : 'text-slate-400'
+                                  }`}
+                                >
+                                  Precio Total
+                                </span>
+                                <span className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                                  {fmt(card.data.price)}
+                                </span>
+                                <span
+                                  className={`block text-xs font-semibold mt-0.5 ${
+                                    card.featured ? 'text-rose-100' : 'text-slate-500'
+                                  }`}
+                                >
+                                  {fmt(card.data.perPortion)} por porción
+                                </span>
+                              </div>
+
+                              <div
+                                className={`rounded-2xl p-3 text-xs space-y-1 ${
+                                  card.featured
+                                    ? 'bg-black/20 text-white'
+                                    : 'bg-slate-50 text-slate-700 border border-slate-100'
+                                }`}
+                              >
+                                <div className="flex justify-between">
+                                  <span>Tu pago por horas:</span>
+                                  <span className="font-bold">{fmt(calc.laborCost)}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span>Ganancia negocio:</span>
+                                  <span className="font-bold">{fmt(card.data.netProfit)}</span>
+                                </div>
+                                <div className="flex justify-between pt-1 border-t border-current/10 font-extrabold">
+                                  <span>Total a tu bolsillo:</span>
+                                  <span>{fmt(card.data.pocketTotal)}</span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Mensajes de WhatsApp (Redondeado + Exacto) con personalización rápida */}
+                    <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <MessageCircle className="w-5 h-5 text-emerald-600 shrink-0" />
+                          <div>
+                            <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
+                              Mensajes de WhatsApp Listos para Enviar
+                            </h3>
+                            <p className="text-xs text-slate-500">
+                              Toca una tarjeta arriba para cambiar el precio elegido o agrega datos del cliente.
+                            </p>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => setShowQuotePersonalizer((prev) => !prev)}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 transition self-start sm:self-auto"
+                        >
+                          <User className="w-3.5 h-3.5 text-rose-600" />
+                          <span>
+                            {showQuotePersonalizer
+                              ? 'Ocultar datos del cliente'
+                              : 'Agregar cliente, fecha y entrega'}
+                          </span>
+                        </button>
+                      </div>
+
+                      {showQuotePersonalizer && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                              Nombre del cliente
+                            </label>
+                            <input
+                              type="text"
+                              maxLength={LIMITS.MAX_TEXT_SHORT}
+                              value={data.clientName}
+                              onChange={(e) =>
+                                updateField('clientName', sanitizeText(e.target.value))
+                              }
+                              placeholder="Ej. Camila"
+                              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium focus:border-rose-500 focus:outline-none"
+                            />
+                          </div>
+                          <div>
+                            <div className="flex items-center justify-between mb-1">
+                              <label
+                                htmlFor="quote-delivery-datetime"
+                                className="inline-flex items-center gap-1 text-xs font-bold text-slate-700"
+                              >
+                                <Calendar className="w-3.5 h-3.5 text-rose-600" />
+                                <span>Fecha y hora entrega</span>
+                              </label>
+                              {data.deliveryDate && (
+                                <button
+                                  type="button"
+                                  onClick={() => updateField('deliveryDate', '')}
+                                  className="text-[11px] font-bold text-rose-600 hover:underline"
+                                >
+                                  Limpiar
+                                </button>
+                              )}
+                            </div>
+                            <input
+                              id="quote-delivery-datetime"
+                              type="datetime-local"
+                              value={data.deliveryDate}
+                              onChange={(e) =>
+                                updateField(
+                                  'deliveryDate',
+                                  sanitizeDateTimeLocal(e.target.value)
+                                )
+                              }
+                              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200 cursor-pointer"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                              Anticipo (%)
+                            </label>
+                            <SafeNumberInput
+                              value={data.depositPct}
+                              min={0}
+                              max={100}
+                              suffix="%"
+                              onChange={(val) => updateField('depositPct', val)}
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1">
+                              Envío a domicilio (0 = Retiro)
+                            </label>
+                            <SafeNumberInput
+                              value={data.deliveryType === 'delivery' ? data.deliveryFee : 0}
+                              min={0}
+                              prefix={currencyObj.symbol}
+                              onChange={(val) => {
+                                updateField('deliveryType', val > 0 ? 'delivery' : 'pickup');
+                                updateField('deliveryFee', val);
+                              }}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        {/* Mensaje 1: Valores Redondeados */}
+                        <div className="rounded-2xl border-2 border-emerald-500 bg-emerald-50/50 p-4 flex flex-col justify-between space-y-3 shadow-sm">
+                          <div className="space-y-2.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wider text-white">
+                                <Sparkles className="w-3 h-3" /> Valores Redondeados
+                              </span>
+                              <span className="text-xs font-extrabold text-emerald-900">
+                                {fmt(quoteMessages.exactTotal)} → {fmtRounded(quoteMessages.roundedTotal)}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-emerald-900 font-medium">
+                              {quoteMessages.stepBadge} ({fmtRounded(quoteMessages.roundedTotal)}) • Anticipo: <strong>{fmtRounded(quoteMessages.roundedDeposit)}</strong> • Saldo: <strong>{fmtRounded(quoteMessages.roundedPending)}</strong>
+                            </p>
+                            <pre className="whitespace-pre-wrap font-sans text-xs sm:text-sm bg-white border border-emerald-200 text-slate-800 rounded-xl p-3.5 leading-relaxed">
+                              {quoteMessages.roundedMessage}
+                            </pre>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => triggerCopy(quoteMessages.roundedMessage, 'quote_rounded')}
+                            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-extrabold shadow-sm hover:bg-emerald-700 transition"
+                          >
+                            {copiedKey === 'quote_rounded' ? (
+                              <>
+                                <Check className="w-4 h-4" />
+                                <span>¡Mensaje Redondeado Copiado!</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-4 h-4" />
+                                <span>Copiar WhatsApp (Valores Redondeados)</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+
+                        {/* Mensaje 2: Valores Exactos */}
+                        <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 flex flex-col justify-between space-y-3">
+                          <div className="space-y-2.5">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="inline-block rounded-full bg-slate-200 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-slate-700">
+                                Valores Exactos
+                              </span>
+                              <span className="text-xs font-bold text-slate-600">
+                                Total: {fmt(quoteMessages.exactTotal)}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-500">
+                              Mantiene los decimales exactos calculados en tu receta.
+                            </p>
+                            <pre className="whitespace-pre-wrap font-sans text-xs sm:text-sm bg-white border border-slate-200 text-slate-700 rounded-xl p-3.5 leading-relaxed">
+                              {quoteMessages.exactMessage}
+                            </pre>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => triggerCopy(quoteMessages.exactMessage, 'quote_exact')}
+                            className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs sm:text-sm font-bold hover:bg-slate-100 transition"
+                          >
+                            {copiedKey === 'quote_exact' ? (
+                              <>
+                                <Check className="w-4 h-4 text-emerald-600" />
+                                <span>¡Mensaje Exacto Copiado!</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-4 h-4" />
+                                <span>Copiar WhatsApp (Valores Exactos)</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
+                        <button
+                          type="button"
+                          onClick={() => setActiveStep(2)}
+                          className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 transition"
+                        >
+                          <ArrowLeft className="w-4 h-4" />
+                          <span>Volver a 02 Costos</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setAppView('home')}
+                          className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white hover:bg-slate-800 transition"
+                        >
+                          <Home className="w-4 h-4" />
+                          <span>Volver al Dashboard Principal</span>
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+                )}
+              </div>
+            )}
+
+            {/* ==================================================================
+                VISTA 3: FLUJO "SIMULAR" (COTIZACIÓN RÁPIDA + CHECKLIST + WHATSAPP)
+            ================================================================== */}
+            {appView === 'simulate' && (
+              <div className="space-y-6">
+                {/* Encabezado del Simulador */}
+                <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                    <div className="flex items-start gap-3">
+                      <div className="w-11 h-11 rounded-2xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center shrink-0">
+                        <Zap className="w-6 h-6" />
+                      </div>
+                      <div>
+                        <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600">
+                          Simulador de Cotización Rápida
+                        </span>
+                        <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                          Ingresa tu valor referencial y genera el pedido al instante
+                        </h2>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setAppView('home')}
+                      className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+                    >
+                      <ArrowLeft className="w-3.5 h-3.5" />
+                      <span>Volver al Inicio</span>
+                    </button>
+                  </div>
+
+                  {/* Formulario Principal del Simulador */}
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div className="lg:col-span-7 space-y-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        {/* Nombre del Producto */}
+                        <div>
+                          <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                            Nombre del producto *
+                          </label>
+                          <input
+                            type="text"
+                            maxLength={LIMITS.MAX_TEXT_SHORT}
+                            value={simData.productName}
+                            onChange={(e) =>
+                              updateSimField('productName', sanitizeText(e.target.value))
+                            }
+                            placeholder="Ej. Torta Vintage 15 Porciones"
+                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 shadow-sm focus:border-rose-500 focus:outline-none"
+                          />
+                        </div>
+
+                        {/* Nombre del Cliente */}
+                        <div>
+                          <label className="block text-xs font-extrabold text-slate-700 mb-1.5">
+                            Nombre del cliente
+                          </label>
+                          <input
+                            type="text"
+                            maxLength={LIMITS.MAX_TEXT_SHORT}
+                            value={simData.clientName}
+                            onChange={(e) =>
+                              updateSimField('clientName', sanitizeText(e.target.value))
+                            }
+                            placeholder="Ej. Andrea Morales"
+                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-800 shadow-sm focus:border-rose-500 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      {/* Costo Estimado / Valor Referencial + Ajuste de Margen */}
+                      <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3.5">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <label className="text-xs font-extrabold text-slate-800">
+                            Costo estimado o valor referencial ({currencyObj.code})
+                          </label>
+                          <div className="inline-flex rounded-xl bg-white p-0.5 border border-slate-200 text-xs self-start">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                updateSimField('valueMode', 'cost_plus_margin');
+                                if (simData.marginPct <= 0) updateSimField('marginPct', 30);
+                              }}
+                              className={`px-2.5 py-1 rounded-lg font-bold transition ${
+                                simData.valueMode === 'cost_plus_margin'
+                                  ? 'bg-rose-600 text-white'
+                                  : 'text-slate-600'
+                              }`}
+                            >
+                              Es mi costo (+ margen)
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                updateSimField('valueMode', 'reference_price');
+                                updateSimField('marginPct', 0);
+                              }}
+                              className={`px-2.5 py-1 rounded-lg font-bold transition ${
+                                simData.valueMode === 'reference_price'
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'text-slate-600'
+                              }`}
+                            >
+                              Ya es precio de venta
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                          <div>
+                            <span className="block text-[11px] font-semibold text-slate-500 mb-1">
+                              {simData.valueMode === 'cost_plus_margin'
+                                ? 'Costo estimado del producto'
+                                : 'Valor referencial de venta'}
+                            </span>
+                            <SafeNumberInput
+                              value={simData.estimatedCost}
+                              min={0}
+                              prefix={currencyObj.symbol}
+                              ariaLabel="Costo estimado del producto"
+                              onChange={(val) => updateSimField('estimatedCost', val)}
+                            />
+                          </div>
+
+                          <div className="bg-white rounded-xl border border-emerald-200 px-3.5 py-2 flex items-center justify-between">
+                            <div>
+                              <span className="block text-[10px] font-bold uppercase text-slate-400">
+                                Precio Final Simulado
+                              </span>
+                              <span className="text-lg font-extrabold text-emerald-700">
+                                {fmtRounded(simMessages.roundedTotal)}
+                              </span>
+                            </div>
+                            <span className="text-xs font-bold text-slate-500">
+                              Anticipo: {fmtRounded(simMessages.roundedDeposit)}
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Deslizador rápido para simular subida, descuento o margen */}
+                        <div className="space-y-1.5 pt-1">
+                          <div className="flex items-center justify-between text-xs font-bold">
+                            <span className="text-slate-600">
+                              {simData.valueMode === 'cost_plus_margin'
+                                ? 'Margen de ganancia aplicado:'
+                                : 'Simular ajuste o descuento rápido:'}
+                            </span>
+                            <span
+                              className={
+                                simMessages.appliedMargin < 0
+                                  ? 'text-amber-600'
+                                  : 'text-emerald-700'
+                              }
+                            >
+                              {simMessages.appliedMargin > 0
+                                ? `+${simMessages.appliedMargin}% (+${fmt(simMessages.estimatedGain)})`
+                                : `${simMessages.appliedMargin}%`}
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={simData.valueMode === 'cost_plus_margin' ? '0' : '-25'}
+                            max={simData.valueMode === 'cost_plus_margin' ? '80' : '40'}
+                            step="5"
+                            value={simData.marginPct}
+                            onChange={(e) =>
+                              updateSimField('marginPct', clampNum(e.target.value, -30, 100, 0))
+                            }
+                            className="w-full cursor-pointer"
+                          />
+                          <div className="flex flex-wrap gap-1.5 pt-1">
+                            {(simData.valueMode === 'cost_plus_margin'
+                              ? [
+                                  { label: '+15% Mínimo', val: 15 },
+                                  { label: '+30% Justo', val: 30 },
+                                  { label: '+50% Premium', val: 50 }
+                                ]
+                              : [
+                                  { label: '-10% Descuento', val: -10 },
+                                  { label: '0% Valor directo', val: 0 },
+                                  { label: '+15% Urgente', val: 15 }
+                                ]
+                            ).map((preset) => (
+                              <button
+                                key={preset.val}
+                                type="button"
+                                onClick={() => updateSimField('marginPct', preset.val)}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                                  simData.marginPct === preset.val
+                                    ? 'bg-slate-900 text-white border-slate-900'
+                                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-100'
+                                }`}
+                              >
+                                {preset.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Características del producto */}
+                      <div>
+                        <label className="flex items-center gap-1.5 text-xs font-extrabold text-slate-700 mb-1.5">
+                          <FileText className="w-3.5 h-3.5 text-rose-600" />
+                          Características del producto (porciones, sabor, relleno, decoración)
+                        </label>
+                        <textarea
+                          rows={3}
+                          maxLength={LIMITS.MAX_TEXT_LONG}
+                          value={simData.features}
+                          onChange={(e) =>
+                            updateSimField(
+                              'features',
+                              sanitizeText(e.target.value, LIMITS.MAX_TEXT_LONG)
+                            )
+                          }
+                          placeholder="Ej. 15 porciones, bizcocho de chocolate relleno de ganache, cobertura buttercream y topper personalizado."
+                          className="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs sm:text-sm font-medium text-slate-800 shadow-sm focus:border-rose-500 focus:outline-none"
+                        />
+                      </div>
+
+                      {/* Fecha con Calendario y Hora, Anticipo y Entrega */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                          <div className="flex items-center justify-between mb-1">
+                            <label
+                              htmlFor="sim-delivery-datetime"
+                              className="inline-flex items-center gap-1 text-xs font-bold text-slate-700"
+                            >
+                              <Calendar className="w-3.5 h-3.5 text-rose-600" />
+                              <span>Fecha y hora de entrega</span>
+                            </label>
+                            {simData.deliveryDate && (
+                              <button
+                                type="button"
+                                onClick={() => updateSimField('deliveryDate', '')}
+                                className="text-[11px] font-bold text-rose-600 hover:underline"
+                              >
+                                Limpiar
+                              </button>
+                            )}
+                          </div>
+                          <input
+                            id="sim-delivery-datetime"
+                            type="datetime-local"
+                            value={simData.deliveryDate}
+                            onChange={(e) =>
+                              updateSimField(
+                                'deliveryDate',
+                                sanitizeDateTimeLocal(e.target.value)
+                              )
+                            }
+                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 shadow-sm focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200 cursor-pointer"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">
+                            Anticipo (%)
+                          </label>
+                          <SafeNumberInput
+                            value={simData.depositPct}
+                            min={0}
+                            max={100}
+                            suffix="%"
+                            onChange={(val) => updateSimField('depositPct', val)}
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">
+                            Envío (0 = Retiro)
+                          </label>
+                          <SafeNumberInput
+                            value={simData.deliveryType === 'delivery' ? simData.deliveryFee : 0}
+                            min={0}
+                            prefix={currencyObj.symbol}
+                            onChange={(val) => {
+                              updateSimField('deliveryType', val > 0 ? 'delivery' : 'pickup');
+                              updateSimField('deliveryFee', val);
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Columna Derecha: Vista Previa WhatsApp en Vivo */}
+                    <div className="lg:col-span-5 rounded-3xl bg-[#efeae2] p-4 sm:p-5 border border-slate-200 flex flex-col justify-between space-y-4">
+                      <div className="space-y-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-700 text-white">
+                            <Sparkles className="w-3 h-3" /> Vista Previa WhatsApp
+                          </span>
+                          <span className="text-[11px] font-bold text-emerald-950 bg-white/85 px-2.5 py-0.5 rounded-full">
+                            Anticipo: {fmtRounded(simMessages.roundedDeposit)}
+                          </span>
+                        </div>
+
+                        <div className="rounded-2xl rounded-tl-none bg-[#d9fdd3] p-3.5 shadow-sm border border-emerald-300">
+                          <pre className="whitespace-pre-wrap font-sans text-xs sm:text-sm text-slate-900 leading-relaxed">
+                            {simMessages.roundedMessage}
+                          </pre>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => triggerCopy(simMessages.roundedMessage, 'sim_rounded')}
+                        className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3.5 text-xs sm:text-sm font-extrabold text-white shadow-md hover:bg-emerald-700 transition"
+                      >
+                        {copiedKey === 'sim_rounded' ? (
+                          <>
+                            <Check className="w-4 h-4" />
+                            <span>¡Cotización Copiada para WhatsApp!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-4 h-4" />
+                            <span>Copiar Mensaje para WhatsApp</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                </section>
+
+                {/* Checklist de lo que debería considerar en su Simulador */}
+                <section className="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-start gap-2.5">
+                      <ClipboardCheck className="w-6 h-6 text-purple-600 shrink-0 mt-0.5" />
+                      <div>
+                        <h3 className="text-base sm:text-lg font-extrabold text-slate-900">
+                          Checklist: Lo que debes considerar en tu Simulador
+                        </h3>
+                        <p className="text-xs sm:text-sm text-slate-500">
+                          Antes de enviar tu cotización rápida, verifica que tu valor estimado no deje estos puntos fuera.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="bg-purple-50 border border-purple-200 rounded-2xl px-4 py-2 text-center shrink-0 self-start sm:self-auto">
+                      <span className="text-[10px] font-bold uppercase text-purple-700 block">
+                        Revisados
+                      </span>
+                      <span className="text-base font-extrabold text-purple-900">
+                        {simData.checkedItems.length} / {SIMULATOR_CHECKLIST.length}
+                      </span>
+                    </div>
+                  </div>
+
+                  {uncheckedSimCount > 0 ? (
+                    <div className="rounded-2xl bg-amber-50 border border-amber-200 p-3.5 flex items-center gap-2.5 text-xs font-semibold text-amber-950">
+                      <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                      <span>
+                        Tienes <strong>{uncheckedSimCount} punto(s) sin marcar</strong>. Si alguno falta en tu cálculo mental, súmalo arriba antes de enviar el WhatsApp.
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 flex items-center gap-2.5 text-xs font-bold text-emerald-900">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span>
+                        ¡Checklist completo! Tu valor simulado contempla todos los costos clave.
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {SIMULATOR_CHECKLIST.map((item) => {
+                      const isChecked = simData.checkedItems.includes(item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => toggleSimChecklist(item.id)}
+                          className={`text-left p-3.5 rounded-2xl border transition flex items-start gap-3 ${
+                            isChecked
+                              ? 'bg-emerald-50/70 border-emerald-300'
+                              : 'bg-slate-50/70 border-slate-200 hover:bg-white'
+                          }`}
+                        >
+                          <div
+                            className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5 border transition ${
+                              isChecked
+                                ? 'bg-emerald-600 border-emerald-600 text-white'
+                                : 'bg-white border-slate-300'
+                            }`}
+                          >
+                            {isChecked && <Check className="w-4 h-4" />}
+                          </div>
+                          <div>
+                            <span className="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 block">
+                              {item.category}
+                            </span>
+                            <span
+                              className={`text-xs sm:text-sm font-semibold ${
+                                isChecked
+                                  ? 'text-emerald-950 line-through opacity-80'
+                                  : 'text-slate-800'
+                              }`}
+                            >
+                              {item.title}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* ==================================================================
+                RESUMEN EJECUTIVO INFERIOR (VISIBLE EN EL FLUJO DE COTIZACIÓN)
+            ================================================================== */}
+            {appView === 'quote' && (
+              <footer className="pt-1">
+                <div className="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setShowFooterSummary((prev) => !prev)}
+                    className="w-full px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50/70 transition"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-600 flex items-center justify-center shrink-0">
+                        <Wallet className="w-4 h-4" />
+                      </div>
+                      <div className="truncate">
+                        <span className="text-xs font-extrabold text-slate-800 block">
+                          Resumen Financiero del Pedido
+                        </span>
+                        <span className="text-[11px] text-slate-500">
+                          Precio Justo: <strong className="text-rose-600">{fmt(calc.tiers.fair.price)}</strong> • A tu bolsillo: <strong className="text-emerald-600">{fmt(calc.tiers.fair.pocketTotal)}</strong>
+                        </span>
+                      </div>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-500 shrink-0">
+                      <span>{showFooterSummary ? 'Ocultar' : 'Detalle'}</span>
+                      {showFooterSummary ? (
+                        <ChevronUp className="w-4 h-4" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4" />
+                      )}
+                    </span>
+                  </button>
+
+                  {showFooterSummary && (
+                    <div className="px-4 sm:px-6 pb-4 pt-2 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      <div className="rounded-2xl bg-slate-50 px-3.5 py-2.5 border border-slate-200/70">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                          Costo Total Real
+                        </span>
+                        <span className="text-sm sm:text-base font-extrabold text-slate-800">
+                          {fmt(calc.totalRealCost)}
+                        </span>
+                      </div>
+                      <div className="rounded-2xl bg-slate-50 px-3.5 py-2.5 border border-slate-200/70">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
+                          Costo por Porción
+                        </span>
+                        <span className="text-sm sm:text-base font-extrabold text-slate-800">
+                          {fmt(calc.costPerPortion)}
+                        </span>
+                      </div>
+                      <div className="rounded-2xl bg-rose-50 px-3.5 py-2.5 border border-rose-200">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-rose-600 block">
+                          Precio Justo (+30%)
+                        </span>
+                        <span className="text-sm sm:text-base font-extrabold text-rose-700">
+                          {fmt(calc.tiers.fair.price)}
+                        </span>
+                      </div>
+                      <div className="rounded-2xl bg-emerald-50 px-3.5 py-2.5 border border-emerald-200">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 block">
+                          Entra a tu Bolsillo
+                        </span>
+                        <span className="text-sm sm:text-base font-extrabold text-emerald-700">
+                          {fmt(calc.tiers.fair.pocketTotal)}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </footer>
+            )}
+          </main>
+
+          {/* ====================================================================
+              MENÚ INFERIOR FIJO PARA MÓVIL (RODAPÉ / NATIVE BOTTOM DOCK)
+          ==================================================================== */}
+          <nav
+            aria-label="Navegación móvil"
+            className="md:hidden fixed bottom-0 inset-x-0 z-50 backdrop-blur-xl bg-white/90 dark:bg-slate-950/90 border-t border-slate-200/80 dark:border-slate-800/80 dock-safe-bottom pt-1.5 px-2 shadow-[0_-8px_30px_rgba(15,23,42,0.08)]"
+          >
+            <div className="grid grid-cols-5 gap-1 max-w-md mx-auto items-center">
+              {[
+                {
+                  id: 'dock_home',
+                  label: 'Inicio',
+                  icon: Home,
+                  isActive: appView === 'home',
+                  onTap: () => setAppView('home')
+                },
+                {
+                  id: 'dock_s1',
+                  label: '01 Receta',
+                  icon: ChefHat,
+                  isActive: appView === 'quote' && activeStep === 1,
+                  onTap: () => {
+                    setAppView('quote');
+                    setActiveStep(1);
+                  }
+                },
+                {
+                  id: 'dock_s3',
+                  label: 'Cotizar',
+                  icon: Calculator,
+                  featured: true,
+                  isActive: appView === 'quote' && activeStep === 3,
+                  onTap: () => {
+                    setAppView('quote');
+                    setActiveStep(3);
+                  }
+                },
+                {
+                  id: 'dock_s2',
+                  label: '02 Costos',
+                  icon: Layers,
+                  isActive: appView === 'quote' && activeStep === 2,
+                  onTap: () => {
+                    setAppView('quote');
+                    setActiveStep(2);
+                  }
+                },
+                {
+                  id: 'dock_sim',
+                  label: 'Simular',
+                  icon: Zap,
+                  badge: appView === 'simulate' && uncheckedSimCount > 0 ? uncheckedSimCount : 0,
+                  isActive: appView === 'simulate',
+                  onTap: () => setAppView('simulate')
+                }
+              ].map((item) => {
+                const NavIcon = item.icon;
+                if (item.featured) {
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={item.onTap}
+                      className="flex flex-col items-center justify-center -mt-4"
+                    >
+                      <div
+                        className={`w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg transition-transform active:scale-95 ${
+                          item.isActive
+                            ? 'bg-gradient-to-tr from-rose-600 to-amber-500 text-white shadow-rose-500/35 ring-2 ring-white dark:ring-slate-900'
+                            : 'bg-slate-900 text-white dark:bg-rose-600 shadow-slate-900/20'
+                        }`}
+                      >
+                        <NavIcon className="w-5 h-5" />
+                      </div>
+                      <span
+                        className={`text-[10px] font-extrabold mt-1 ${
+                          item.isActive ? 'text-rose-600 dark:text-rose-400' : 'text-slate-600'
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                    </button>
+                  );
+                }
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={item.onTap}
+                    className="relative flex flex-col items-center justify-center py-1 rounded-2xl transition active:scale-95"
+                  >
+                    <div
+                      className={`px-3 py-1 rounded-xl transition ${
+                        item.isActive
+                          ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
+                          : 'text-slate-500'
+                      }`}
+                    >
+                      <NavIcon className="w-5 h-5" />
+                    </div>
+                    <span
+                      className={`text-[10px] mt-0.5 tracking-tight ${
+                        item.isActive
+                          ? 'font-extrabold text-rose-600 dark:text-rose-400'
+                          : 'font-semibold text-slate-500'
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                    {item.badge > 0 && (
+                      <span className="absolute top-0.5 right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold flex items-center justify-center shadow-sm">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        </div>
+      );
+    }
+
+    createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
