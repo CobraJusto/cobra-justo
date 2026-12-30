@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
   <meta name="theme-color" content="#e11d48" />
   <title>Cobra Justo — Calculadora de Costos y Cotización Pastelera</title>
 
@@ -225,6 +226,8 @@
       Globe,
       ChevronDown,
       ChevronUp,
+      ChevronLeft,
+      ChevronRight,
       Home,
       Zap,
       FileText,
@@ -671,6 +674,292 @@
     }
 
     /* ============================================================================
+       CALENDARIO Y RELOJ MÓVIL DE ALTO CONTRASTE (EVITA FALLOS NATIVOS EN ANDROID/iOS)
+    ============================================================================ */
+    const MONTH_NAMES = [
+      'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+      'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+    const WEEK_DAYS = ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'];
+    const MINUTE_OPTIONS = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
+
+    function SafeDateTimePicker({ id, value, onChange }) {
+      const [open, setOpen] = useState(false);
+
+      const parseInitial = (isoStr) => {
+        const clean = sanitizeDateTimeLocal(isoStr);
+        const now = new Date();
+        let year = now.getFullYear();
+        let month = now.getMonth();
+        let day = now.getDate();
+        let h24 = 17;
+        let min = '00';
+
+        if (clean) {
+          const [dPart, tPart] = clean.split('T');
+          const [y, m, d] = dPart.split('-').map(Number);
+          const [hh, mm] = tPart.split(':').map(Number);
+          if (y && m && d) {
+            year = y;
+            month = m - 1;
+            day = d;
+          }
+          if (Number.isFinite(hh)) h24 = hh;
+          if (Number.isFinite(mm)) {
+            const snapped = Math.round(mm / 5) * 5;
+            min = String(snapped >= 60 ? 55 : snapped).padStart(2, '0');
+          }
+        }
+
+        const period = h24 >= 12 ? 'PM' : 'AM';
+        const hour12 = h24 % 12 === 0 ? 12 : h24 % 12;
+        return { year, month, day, hour12, minute: min, period };
+      };
+
+      const [draft, setDraft] = useState(() => parseInitial(value));
+
+      const handleOpen = () => {
+        setDraft(parseInitial(value));
+        setOpen(true);
+      };
+
+      const daysInMonth = new Date(draft.year, draft.month + 1, 0).getDate();
+      const firstWeekDay = new Date(draft.year, draft.month, 1).getDay();
+
+      const shiftMonth = (delta) => {
+        setDraft((prev) => {
+          const nextDate = new Date(prev.year, prev.month + delta, 1);
+          const nextYear = nextDate.getFullYear();
+          const nextMonth = nextDate.getMonth();
+          const maxDay = new Date(nextYear, nextMonth + 1, 0).getDate();
+          return {
+            ...prev,
+            year: nextYear,
+            month: nextMonth,
+            day: Math.min(prev.day, maxDay)
+          };
+        });
+      };
+
+      const handleConfirm = () => {
+        let h24 = draft.hour12 % 12;
+        if (draft.period === 'PM') h24 += 12;
+        const yyyy = String(draft.year).padStart(4, '0');
+        const mm = String(draft.month + 1).padStart(2, '0');
+        const dd = String(draft.day).padStart(2, '0');
+        const hh = String(h24).padStart(2, '0');
+        const iso = `${yyyy}-${mm}-${dd}T${hh}:${draft.minute}`;
+        onChange(sanitizeDateTimeLocal(iso));
+        setOpen(false);
+      };
+
+      const handleClear = () => {
+        onChange('');
+        setOpen(false);
+      };
+
+      const readableLabel = formatDateTimeForWhatsApp(value);
+
+      return (
+        <>
+          <button
+            id={id}
+            type="button"
+            onClick={handleOpen}
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left text-xs sm:text-sm font-semibold text-slate-800 shadow-sm hover:border-rose-400 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200 transition flex items-center justify-between gap-2"
+          >
+            <span className={readableLabel ? 'text-slate-900 truncate' : 'text-slate-400 truncate'}>
+              {readableLabel || 'Elegir fecha y hora'}
+            </span>
+            <Calendar className="w-4 h-4 text-rose-600 shrink-0" />
+          </button>
+
+          {open && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Ajustar fecha y hora"
+              className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-3.5"
+              onClick={() => setOpen(false)}
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-sm rounded-3xl bg-white border border-slate-200 shadow-2xl p-4 sm:p-5 space-y-4 text-slate-900"
+              >
+                {/* Encabezado del selector */}
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                  <div>
+                    <h4 className="text-base font-extrabold text-slate-900">
+                      Ajustar fecha y hora
+                    </h4>
+                    <p className="text-xs font-semibold text-rose-600">
+                      {draft.day} de {MONTH_NAMES[draft.month]} de {draft.year} • {draft.hour12}:{draft.minute} {draft.period === 'PM' ? 'p. m.' : 'a. m.'}
+                    </p>
+                  </div>
+                  <div className="w-9 h-9 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                    <Calendar className="w-5 h-5" />
+                  </div>
+                </div>
+
+                {/* Navegador de Mes y Año */}
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => shiftMonth(-1)}
+                    className="p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100 active:scale-95 transition"
+                    aria-label="Mes anterior"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <span className="text-sm font-extrabold text-slate-900">
+                    {MONTH_NAMES[draft.month]} {draft.year}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => shiftMonth(1)}
+                    className="p-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100 active:scale-95 transition"
+                    aria-label="Mes siguiente"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Cuadrícula de días con números de alto contraste */}
+                <div className="space-y-1.5">
+                  <div className="grid grid-cols-7 gap-1 text-center">
+                    {WEEK_DAYS.map((wd) => (
+                      <span
+                        key={wd}
+                        className="text-[11px] font-extrabold uppercase text-slate-500 py-1"
+                      >
+                        {wd}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-7 gap-1">
+                    {Array.from({ length: firstWeekDay }).map((_, idx) => (
+                      <div key={`empty_${idx}`} className="h-9" />
+                    ))}
+                    {Array.from({ length: daysInMonth }).map((_, idx) => {
+                      const dayNum = idx + 1;
+                      const isSelected = draft.day === dayNum;
+                      return (
+                        <button
+                          key={dayNum}
+                          type="button"
+                          onClick={() => setDraft((prev) => ({ ...prev, day: dayNum }))}
+                          className={`h-9 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center ${
+                            isSelected
+                              ? 'bg-rose-600 text-white shadow-md shadow-rose-500/30'
+                              : 'bg-slate-50 text-slate-900 hover:bg-rose-50 border border-slate-200/70'
+                          }`}
+                        >
+                          {dayNum}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Selector de Hora, Minutos y AM/PM con números visibles */}
+                <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-2">
+                  <span className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                    <Clock className="w-3.5 h-3.5 text-rose-600" />
+                    Hora de entrega
+                  </span>
+
+                  <div className="grid grid-cols-3 gap-2 items-center">
+                    {/* Hora 1-12 */}
+                    <select
+                      aria-label="Hora"
+                      value={draft.hour12}
+                      onChange={(e) =>
+                        setDraft((prev) => ({ ...prev, hour12: Number(e.target.value) }))
+                      }
+                      className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-center text-sm font-extrabold text-slate-900 focus:border-rose-500 focus:outline-none"
+                    >
+                      {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((h) => (
+                        <option key={h} value={h}>
+                          {h} h
+                        </option>
+                      ))}
+                    </select>
+
+                    {/* Minutos */}
+                    <select
+                      aria-label="Minutos"
+                      value={draft.minute}
+                      onChange={(e) =>
+                        setDraft((prev) => ({ ...prev, minute: e.target.value }))
+                      }
+                      className="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-center text-sm font-extrabold text-slate-900 focus:border-rose-500 focus:outline-none"
+                    >
+                      {MINUTE_OPTIONS.map((m) => (
+                        <option key={m} value={m}>
+                          :{m}
+                        </option>
+                      ))}
+                    </select>
+
+                    {/* AM / PM */}
+                    <div className="grid grid-cols-2 rounded-xl bg-white p-0.5 border border-slate-300">
+                      {[
+                        { key: 'AM', label: 'a.m.' },
+                        { key: 'PM', label: 'p.m.' }
+                      ].map((p) => (
+                        <button
+                          key={p.key}
+                          type="button"
+                          onClick={() => setDraft((prev) => ({ ...prev, period: p.key }))}
+                          className={`py-1.5 rounded-lg text-xs font-extrabold transition ${
+                            draft.period === p.key
+                              ? 'bg-rose-600 text-white'
+                              : 'text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {p.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Acciones: Borrar, Cancelar y Establecer */}
+                <div className="flex items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleClear}
+                    className="px-3 py-2.5 rounded-xl text-xs font-extrabold text-slate-600 hover:bg-slate-100 transition"
+                  >
+                    Borrar
+                  </button>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setOpen(false)}
+                      className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-extrabold text-slate-700 hover:bg-slate-50 transition"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleConfirm}
+                      className="px-4 py-2.5 rounded-xl bg-rose-600 text-xs font-extrabold text-white shadow-md shadow-rose-500/25 hover:bg-rose-700 transition"
+                    >
+                      Establecer
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
+      );
+    }
+
+    /* ============================================================================
        APLICACIÓN PRINCIPAL: COBRA JUSTO
     ============================================================================ */
     function App() {
@@ -693,19 +982,19 @@
       const [showAuditInQuote, setShowAuditInQuote] = useState(false);
       const [showQuotePersonalizer, setShowQuotePersonalizer] = useState(false);
 
-      // Tema sincronizado con el Sistema Operativo ('system' | 'light' | 'dark')
+      // Tema configurado en Modo Claro ('light') por defecto
       const [themeMode, setThemeMode] = useState(() => {
-        const saved = storage.get('cobra_justo_theme', { mode: 'system' });
-        return ['system', 'light', 'dark'].includes(saved?.mode) ? saved.mode : 'system';
+        const saved = storage.get('cobra_justo_theme_v2', { mode: 'light' });
+        return ['light', 'dark', 'system'].includes(saved?.mode) ? saved.mode : 'light';
       });
 
       const [showFooterSummary, setShowFooterSummary] = useState(false);
       const [copiedKey, setCopiedKey] = useState('');
       const [pendingTemplate, setPendingTemplate] = useState(null);
 
-      // Sincronización con el tema del Sistema Operativo
+      // Sincronización de apariencia (Modo Claro predeterminado)
       useEffect(() => {
-        storage.set('cobra_justo_theme', { mode: themeMode });
+        storage.set('cobra_justo_theme_v2', { mode: themeMode });
         const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
 
         const applyTheme = () => {
@@ -723,7 +1012,7 @@
 
       const cycleThemeMode = () => {
         setThemeMode((prev) =>
-          prev === 'system' ? 'light' : prev === 'light' ? 'dark' : 'system'
+          prev === 'light' ? 'dark' : prev === 'dark' ? 'system' : 'light'
         );
       };
 
@@ -2539,17 +2828,12 @@
                                 </button>
                               )}
                             </div>
-                            <input
+                            <SafeDateTimePicker
                               id="quote-delivery-datetime"
-                              type="datetime-local"
                               value={data.deliveryDate}
-                              onChange={(e) =>
-                                updateField(
-                                  'deliveryDate',
-                                  sanitizeDateTimeLocal(e.target.value)
-                                )
+                              onChange={(val) =>
+                                updateField('deliveryDate', sanitizeDateTimeLocal(val))
                               }
-                              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200 cursor-pointer"
                             />
                           </div>
                           <div>
@@ -2927,17 +3211,12 @@
                               </button>
                             )}
                           </div>
-                          <input
+                          <SafeDateTimePicker
                             id="sim-delivery-datetime"
-                            type="datetime-local"
                             value={simData.deliveryDate}
-                            onChange={(e) =>
-                              updateSimField(
-                                'deliveryDate',
-                                sanitizeDateTimeLocal(e.target.value)
-                              )
+                            onChange={(val) =>
+                              updateSimField('deliveryDate', sanitizeDateTimeLocal(val))
                             }
-                            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 shadow-sm focus:border-rose-500 focus:outline-none focus:ring-2 focus:ring-rose-200 cursor-pointer"
                           />
                         </div>
 
